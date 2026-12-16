@@ -3,6 +3,9 @@
 import React, { useEffect, useState } from "react";
 import { insertWish } from "@/lib/dal/wishes";
 
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
+
 function emptyForm() {
   return {
     title: "",
@@ -28,16 +31,50 @@ export default function NewWishModal({
   setHeroActive,
 }) {
   const [form, setForm] = useState(emptyForm());
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!newWishOpen) return;
     setForm(emptyForm());
+    setImageFile(null);
     setError("");
   }, [newWishOpen]);
 
+  useEffect(() => {
+    if (!imageFile) {
+      setImagePreview("");
+      return;
+    }
+
+    const previewUrl = URL.createObjectURL(imageFile);
+    setImagePreview(previewUrl);
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [imageFile]);
+
   if (!newWishOpen) return null;
+
+  function handleImageChange(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      setImageFile(null);
+      setError(copy?.wishImageInvalid || "Escolha uma imagem JPEG, PNG, WebP, GIF ou AVIF.");
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_SIZE) {
+      setImageFile(null);
+      setError(copy?.wishImageTooLarge || "A imagem deve ter no máximo 5 MB.");
+      return;
+    }
+
+    setError("");
+    setImageFile(file);
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -62,6 +99,7 @@ export default function NewWishModal({
           description: form.description.trim() || null,
           example_urls: parseExampleUrls(form.exampleUrlsText),
           notes: form.notes.trim() || null,
+          imageFile,
         },
         user.id
       );
@@ -122,6 +160,32 @@ export default function NewWishModal({
               onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))}
               placeholder={copy?.wishDescriptionPlaceholder || "O que procura exatamente e em que estado..."}
             />
+          </div>
+
+          <div className="field">
+            <label style={{ display: "block", marginBottom: 6 }}>{copy?.wishImageLabel || "Imagem de exemplo (opcional)"}</label>
+            <input
+              id="wish-image"
+              type="file"
+              accept={ALLOWED_IMAGE_TYPES.join(",")}
+              onChange={handleImageChange}
+              hidden
+            />
+            <label htmlFor="wish-image" className="gold-btn" style={{ display: "inline-block", cursor: "pointer", padding: "6px 12px" }}>
+              {copy?.wishImageAddButton || "Adicionar imagem"}
+            </label>
+            {imagePreview && (
+              <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10 }}>
+                <img
+                  src={imagePreview}
+                  alt={form.title || copy?.wishImageLabel || "Imagem de exemplo"}
+                  style={{ width: 88, height: 72, borderRadius: 8, objectFit: "cover" }}
+                />
+                <button type="button" className="ghost-btn" onClick={() => setImageFile(null)}>
+                  {copy?.wishImageRemoveButton || "Remover imagem"}
+                </button>
+              </div>
+            )}
           </div>
 
           <div className="field">

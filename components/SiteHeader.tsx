@@ -5,7 +5,9 @@ import Link from "next/link";
 import { LogoMark, Wordmark } from "./LogoMark";
 import { MenuIcon } from "./Icons";
 import { useAuth } from "@/lib/hooks/useAuth";
+import { useProfileDisplayName } from "@/lib/hooks/useProfileDisplayName";
 import { copy as UI_COPY } from "@/lib/uiResources";
+import { HomeProfileModal } from "./HomeProfileCTA";
 
 type NavItem = {
   label: string;
@@ -36,7 +38,10 @@ export function SiteHeader({
   menuCloseLabel,
 }: SiteHeaderProps) {
   const [open, setOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const { user } = useAuth();
+  const displayName = useProfileDisplayName(user);
+  const avatarInitial = Array.from(displayName.trim())[0]?.toUpperCase() || "U";
 
   return (
     <header className="site-header">
@@ -70,12 +75,12 @@ export function SiteHeader({
             ))}
           </div>
           {user ? (
-            <Link href={`/exchange/${activeLanguage}`} className="header-avatar" aria-label={user.email ?? "Profile"}>
-              {(user.email || "U")[0].toUpperCase()}
-            </Link>
+            <button type="button" onClick={() => setAccountOpen(true)} className="header-avatar" aria-label={displayName || user.email || "Profile"}>
+              {avatarInitial}
+            </button>
           ) : (
-            <Link href="/auth" className="header-login">
-              Login
+            <Link href={`/auth?lang=${activeLanguage}`} className="header-login">
+              {UI_COPY[activeLanguage].login}
             </Link>
           )}
           <button
@@ -88,6 +93,13 @@ export function SiteHeader({
           </button>
         </div>
       </div>
+      <HomeProfileModal
+        copy={UI_COPY[activeLanguage]}
+        lang={activeLanguage}
+        user={user}
+        accountOpen={accountOpen}
+        setAccountOpen={setAccountOpen}
+      />
     </header>
   );
 }

@@ -41,7 +41,8 @@ export function HomeLanding({ initialLang = "pt" }: HomeLandingProps) {
           ...point,
           Icon: heroPointIcons[index] ?? ShieldIcon,
         }))}
-        ctaHref={`/exchange/${initialLang}`}
+        copy={localizedCopy}
+        lang={initialLang}
         ctaLabel={content.hero.ctaLabel}
       />
       <SupportProject copy={localizedCopy} />

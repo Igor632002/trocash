@@ -1,7 +1,8 @@
 
 import type { ComponentType } from "react";
 import Link from "next/link";
-import { ArrowRight } from "./Icons";
+import { HomeProfileCTA } from "./HomeProfileCTA";
+import type { LangCode } from "@/lib/uiResources";
 
 type HeroPoint = {
   title: string;
@@ -19,7 +20,8 @@ type HeroContentProps = {
   centerTaglineBottom: string;
   pointsAriaLabel: string;
   points: HeroPoint[];
-  ctaHref?: string;
+  copy: Record<string, string>;
+  lang: LangCode;
   ctaLabel: string;
 };
 
@@ -32,7 +34,8 @@ export function Hero({
   centerTaglineBottom,
   pointsAriaLabel,
   points,
-  ctaHref = "/exchange",
+  copy,
+  lang,
   ctaLabel,
 }: HeroContentProps) {
   return (
@@ -48,10 +51,7 @@ export function Hero({
             {titlePrefix} <span>{titleAccent}</span>
           </h1>
           <p className="hero-lead">{lead}</p>
-          <Link href={ctaHref} className="gold-button">
-            {ctaLabel}
-            <ArrowRight size={18} />
-          </Link>
+          <HomeProfileCTA label={ctaLabel} copy={copy} lang={lang} />
         </div>
 
         <div className="hero-center">

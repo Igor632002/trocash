@@ -1,0 +1,215 @@
+.page {
+  min-height: 100vh;
+  color: #f4f5f3;
+  background:
+    radial-gradient(circle at 30% 5%, rgba(14, 70, 92, .35), transparent 31rem),
+    radial-gradient(circle at 85% 35%, rgba(214, 163, 53, .08), transparent 25rem),
+    #011219;
+}
+
+.header {
+  height: 94px;
+  width: min(1460px, calc(100% - 64px));
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, .07);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand :global(.wordmark) {
+  font-size: 36px;
+}
+
+.brand :global(.wordmark__light) {
+  color: #f7f8f5;
+}
+
+.brand :global(.wordmark__gold) {
+  color: #e9bb54;
+  font-weight: 600;
+}
+
+.homeLink {
+  padding: 10px 16px;
+  border: 1px solid #e9bb54;
+  border-radius: 12px;
+  color: #e9bb54;
+  background: rgba(255, 255, 255, .06);
+  font-size: 14px;
+  transition: color .2s ease, border-color .2s ease;
+}
+
+.homeLink:hover {
+  border-color: #fff0b1;
+  color: #fff0b1;
+}
+
+.content {
+  min-height: calc(100vh - 94px);
+  display: grid;
+  place-items: center;
+  padding: 48px 20px 72px;
+}
+
+.card {
+  width: min(100%, 480px);
+  padding: clamp(26px, 5vw, 44px);
+  border: 1px solid rgba(236, 190, 86, .35);
+  border-radius: 24px;
+  background: linear-gradient(145deg, rgba(7, 34, 45, .96), rgba(9, 42, 52, .9));
+  box-shadow: 0 28px 80px rgba(0, 0, 0, .3);
+}
+
+.eyebrow {
+  margin: 0 0 12px;
+  color: #e9bb54;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .22em;
+}
+
+.title {
+  margin: 0;
+  color: #f4f5f3;
+  font-size: clamp(32px, 7vw, 42px);
+  font-weight: 500;
+  letter-spacing: -.04em;
+}
+
+.description {
+  margin: 10px 0 28px;
+  color: rgba(244, 245, 243, .7);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.form {
+  display: grid;
+  gap: 17px;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+  color: rgba(244, 245, 243, .88);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: 12px;
+  outline: none;
+  color: #f4f5f3;
+  background: rgba(1, 18, 25, .72);
+  font-size: 15px;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.field input::placeholder {
+  color: rgba(244, 245, 243, .42);
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: #e9bb54;
+  box-shadow: 0 0 0 3px rgba(233, 187, 84, .12);
+}
+
+.field select option {
+  color: #f4f5f3;
+  background: #07222d;
+}
+
+.primaryButton,
+.secondaryButton {
+  min-height: 48px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  transition: transform .18s ease, border-color .18s ease, color .18s ease;
+}
+
+.primaryButton {
+  margin-top: 4px;
+  border: 1px solid rgba(255, 240, 177, .58);
+  color: #06161d;
+  background: linear-gradient(180deg, #f5d170, #d59c27);
+  box-shadow: 0 7px 22px rgba(199, 143, 38, .18);
+}
+
+.primaryButton:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.secondaryButton {
+  border: 1px solid rgba(233, 187, 84, .5);
+  color: #e9bb54;
+  background: transparent;
+}
+
+.secondaryButton:hover {
+  border-color: #fff0b1;
+  color: #fff0b1;
+}
+
+.notice {
+  padding: 12px 14px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.success {
+  border-color: rgba(103, 201, 145, .35);
+  color: #c9f0d7;
+  background: rgba(34, 105, 69, .24);
+}
+
+.error {
+  border-color: rgba(255, 125, 125, .35);
+  color: #ffd2d2;
+  background: rgba(125, 31, 40, .25);
+}
+
+@media (max-width: 620px) {
+  .header {
+    width: calc(100% - 32px);
+    height: 74px;
+  }
+
+  .brand :global(.logo-mark) {
+    width: 46px !important;
+    height: 46px !important;
+  }
+
+  .brand :global(.wordmark) {
+    font-size: 27px;
+  }
+
+  .homeLink {
+    padding: 8px 11px;
+    font-size: 12px;
+  }
+
+  .content {
+    min-height: calc(100vh - 74px);
+    padding: 28px 16px 42px;
+  }
+
+  .card {
+    border-radius: 20px;
+  }
+}

@@ -3,11 +3,13 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { fetchUserConversations } from "@/lib/dal/chat";
+import { useProfileDisplayName } from "@/lib/hooks/useProfileDisplayName";
 
 export default function AccountModal({
   copy,
   user,
   offers = [],
+  offersError,
   router,
   accountOpen,
   setAccountOpen,
@@ -17,6 +19,8 @@ export default function AccountModal({
 }) {
   const [chatStats, setChatStats] = useState({ totalChats: 0, unreadMessages: 0 });
   const [completedExchanges, setCompletedExchanges] = useState(0);
+  const displayName = useProfileDisplayName(user);
+  const avatarInitial = Array.from(displayName.trim())[0]?.toUpperCase() || "U";
 
   useEffect(() => {
     let active = true;
@@ -91,14 +95,15 @@ export default function AccountModal({
           <button className="close modal-close" onClick={() => { setAccountOpen(false); setHeroActive(null); }}>×</button>
         </div>
         <div className="account-hero">
-          <div className="avatar">{(user?.email || "T")[0].toUpperCase()}</div>
+          <div className="avatar">{avatarInitial}</div>
           <h3 style={{ margin: "12px 0 4px" }}>{copy?.accountTitle || "O teu espaço no troCASH"}</h3>
           <small>{user?.email || copy?.accountSubtitle || "Perfil, ofertas, trocas e preferências."}</small>
         </div>
         <div className="account-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, margin: "16px 0" }}>
           <div className="account-card" style={{ padding: 12, border: "1px solid #ddd", borderRadius: 8 }}>
-            <strong>{offers.filter(o => o.owner_id === user?.id).length}</strong>
+            <strong>{offers ? offers.filter(o => o.owner_id === user?.id).length : "—"}</strong>
             <div>{copy?.currentOffersLabel || "Ofertas atuais"}</div>
+            {offersError && <div role="alert">{offersError}</div>}
             <div>
               <a
                 href={user?.id ? `/offers?owner=${user.id}` : '#'}
@@ -147,6 +152,19 @@ export default function AccountModal({
         </div>
         <button className="nav-btn gold-btn" style={{ width: "100%", marginTop: 18 }} onClick={() => { setAccountOpen(false); setWishlistReturnTo?.("account"); setWishlistOpen(true); setHeroActive(null); }}>
           {copy?.accountOpenWishlist || "Abrir Desejos →"}
+        </button>
+
+        <button
+          className="nav-btn ghost-btn"
+          style={{ width: "100%", marginTop: 10 }}
+          onClick={() => {
+            setAccountOpen(false);
+            setHeroActive(null);
+            if (router && router.push) router.push("/dashboard");
+            else window.location.href = "/dashboard";
+          }}
+        >
+          {copy?.accountDashboardLabel || "Abrir painel →"}
         </button>
 
         <button

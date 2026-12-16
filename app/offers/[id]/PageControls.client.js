@@ -31,41 +31,41 @@ export default function PageControls() {
     };
 
 
-    // const goBack = () => {
-    //     if (typeof window !== "undefined" && window.history.length > 1) {
-    //         router.back();
-    //         return;
-    //     }
+    const goBack = () => {
+        if (typeof window !== "undefined" && window.history.length > 1) {
+            router.back();
+            return;
+        }
 
-    //     const ref = typeof document !== "undefined" ? document.referrer : "";
-    //     if (ref) {
-    //         router.push(ref);
-    //         return;
-    //     }
+        const ref = typeof document !== "undefined" ? document.referrer : "";
+        if (ref) {
+            router.push(ref);
+            return;
+        }
 
-    //     if (typeof window !== "undefined" && window.opener && !window.opener.closed) {
-    //         try {
-    //             const openerHref = window.opener.location.href;
-    //             if (openerHref) {
-    //                 router.push(openerHref);
-    //                 return;
-    //             }
-    //         } catch (e) {
-    //             try {
-    //                 window.opener.focus();
-    //                 window.close();
-    //                 return;
-    //             } catch (e2) {
-    //                 // fallthrough
-    //             }
-    //         }
-    //     }
+        if (typeof window !== "undefined" && window.opener && !window.opener.closed) {
+            try {
+                const openerHref = window.opener.location.href;
+                if (openerHref) {
+                    router.push(openerHref);
+                    return;
+                }
+            } catch (e) {
+                try {
+                    window.opener.focus();
+                    window.close();
+                    return;
+                } catch (e2) {
+                    // fallthrough
+                }
+            }
+        }
 
-    //     router.push("/offers");
-    // };
+        router.push("/offers");
+    };
     return (
         <div style={container}>
-            {/* <button style={circle} onClick={goBack} aria-label="Back">←</button> */}
+            <button style={circle} onClick={goBack} aria-label="Back">←</button> 
             <button style={circle} onClick={() => router.push("/")} aria-label="Close">×</button>
         </div>
     );

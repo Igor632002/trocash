@@ -1,12 +1,117 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { LogoMark, Wordmark } from "@/components/LogoMark";
 import { supabase } from "@/lib/supabase";
 import { useLocations } from "@/lib/hooks/useLocations";
 import { writeAuthSessionCookie } from "@/lib/auth/cookie-client";
+import styles from "./auth.module.css";
 
-export default function AuthPage() {
+const LANGUAGES = ["pt", "en", "uk"];
+const HOME_PATHS = { pt: "/", en: "/en", uk: "/uk" };
+
+const AUTH_COPY = {
+  pt: {
+    home: "Página inicial",
+    createAccount: "Criar conta",
+    signIn: "Entrar",
+    signUpDescription: "Junte-se à comunidade de trocas do Algarve.",
+    signInDescription: "Entre para acompanhar as suas trocas e desejos.",
+    email: "Email",
+    password: "Palavra-passe",
+    name: "Nome",
+    namePlaceholder: "O seu nome",
+    area: "Área",
+    processing: "A processar...",
+    created: "Conta criada! Verifique o seu email para confirmar o registo.",
+    nameRequired: "Por favor, introduza o seu nome.",
+    errorPrefix: "Ocorreu um erro",
+    invalidCredentials: "Email ou palavra-passe incorretos.",
+    emailNotConfirmed: "Confirme o seu email antes de iniciar sessão.",
+    emailAlreadyRegistered: "Este email já está registado.",
+    weakPassword: "A palavra-passe não é suficientemente segura.",
+    tooManyRequests: "Demasiadas tentativas. Tente novamente mais tarde.",
+    toggleToSignIn: "Já tem conta? Entrar",
+    toggleToSignUp: "Criar nova conta",
+  },
+  en: {
+    home: "Home",
+    createAccount: "Create account",
+    signIn: "Sign in",
+    signUpDescription: "Join the Algarve swapping community.",
+    signInDescription: "Sign in to keep track of your swaps and wishes.",
+    email: "Email",
+    password: "Password",
+    name: "Name",
+    namePlaceholder: "Your name",
+    area: "Area",
+    processing: "Processing...",
+    created: "Account created! Check your email to confirm your registration.",
+    nameRequired: "Please enter your name.",
+    errorPrefix: "An error occurred",
+    invalidCredentials: "Incorrect email or password.",
+    emailNotConfirmed: "Confirm your email before signing in.",
+    emailAlreadyRegistered: "This email is already registered.",
+    weakPassword: "The password is not strong enough.",
+    tooManyRequests: "Too many attempts. Please try again later.",
+    toggleToSignIn: "Already have an account? Sign in",
+    toggleToSignUp: "Create a new account",
+  },
+  uk: {
+    home: "На головну",
+    createAccount: "Створити обліковий запис",
+    signIn: "Увійти",
+    signUpDescription: "Долучайтеся до спільноти обміну в Алгарве.",
+    signInDescription: "Увійдіть, щоб стежити за своїми обмінами та бажаннями.",
+    email: "Електронна пошта",
+    password: "Пароль",
+    name: "Ім’я",
+    namePlaceholder: "Ваше ім’я",
+    area: "Місцевість",
+    processing: "Обробка...",
+    created: "Обліковий запис створено! Перевірте пошту, щоб підтвердити реєстрацію.",
+    nameRequired: "Будь ласка, введіть ім’я.",
+    errorPrefix: "Сталася помилка",
+    invalidCredentials: "Неправильна електронна пошта або пароль.",
+    emailNotConfirmed: "Підтвердьте електронну пошту перед входом.",
+    emailAlreadyRegistered: "Цю електронну пошту вже зареєстровано.",
+    weakPassword: "Пароль недостатньо надійний.",
+    tooManyRequests: "Забагато спроб. Спробуйте ще раз пізніше.",
+    toggleToSignIn: "Вже маєте обліковий запис? Увійти",
+    toggleToSignUp: "Створити обліковий запис",
+  },
+};
+
+function isLanguage(value) {
+  return LANGUAGES.includes(value);
+}
+
+function getAuthErrorMessage(error, copy) {
+  const messagesByCode = {
+    invalid_credentials: copy.invalidCredentials,
+    email_not_confirmed: copy.emailNotConfirmed,
+    user_already_exists: copy.emailAlreadyRegistered,
+    email_exists: copy.emailAlreadyRegistered,
+    weak_password: copy.weakPassword,
+    over_request_rate_limit: copy.tooManyRequests,
+    too_many_requests: copy.tooManyRequests,
+  };
+  if (messagesByCode[error?.code]) return messagesByCode[error.code];
+
+  const details = error?.message || String(error);
+  return `${copy.errorPrefix}: ${details}`;
+}
+
+function AuthPageContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const requestedLanguage = searchParams.get("lang");
+  const [language, setLanguage] = useState(
+    isLanguage(requestedLanguage) ? requestedLanguage : "pt"
+  );
+  const copy = AUTH_COPY[language];
+  const homePath = HOME_PATHS[language];
   const manualAuth = useRef(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -17,6 +122,19 @@ export default function AuthPage() {
   const [error, setError] = useState("");
 
   const { locationsList } = useLocations();
+
+  useEffect(() => {
+    const storedLanguage = window.localStorage.getItem("trocash-language");
+    const nextLanguage = isLanguage(requestedLanguage)
+      ? requestedLanguage
+      : isLanguage(storedLanguage)
+        ? storedLanguage
+        : "pt";
+
+    setLanguage(nextLanguage);
+    window.localStorage.setItem("trocash-language", nextLanguage);
+    document.documentElement.lang = nextLanguage;
+  }, [requestedLanguage]);
 
   // The profile can only be inserted with an authenticated session (RLS), which exists
   // only after the email is confirmed. Signup details travel in user_metadata until then.
@@ -50,19 +168,25 @@ export default function AuthPage() {
         try {
           await ensureProfile(session.user);
           writeAuthSessionCookie(session);
-          router.push("/");
+          router.push(homePath);
         } catch (err) {
-          setError(err.message);
+          setError(getAuthErrorMessage(err, copy));
         }
       }, 0);
     });
     return () => listener?.subscription?.unsubscribe();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [copy, homePath, router]);
 
   async function handleAuth(e) {
     e.preventDefault();
     setError("");
+    const trimmedDisplayName = displayName.trim();
+    if (isSignup && !trimmedDisplayName) {
+      setError(copy.nameRequired);
+      return;
+    }
+
     setLoading(true);
     manualAuth.current = true;
 
@@ -73,8 +197,8 @@ export default function AuthPage() {
           email,
           password,
           options: {
-            emailRedirectTo: `${window.location.origin}/auth`,
-            data: { display_name: displayName || email.split("@")[0], area },
+            emailRedirectTo: `${window.location.origin}/auth?lang=${language}`,
+            data: { display_name: trimmedDisplayName, area },
           },
         });
         if (signupErr) throw signupErr;
@@ -84,7 +208,7 @@ export default function AuthPage() {
           await ensureProfile(authData.user);
         }
 
-        setError("✅ Conta criada! Verifique o seu email para confirmar o registo.");
+        setError(copy.created);
         setEmail("");
         setPassword("");
         setDisplayName("");
@@ -99,86 +223,114 @@ export default function AuthPage() {
         await ensureProfile(sessionData?.session?.user);
         writeAuthSessionCookie(sessionData?.session || null);
         // Redirect to home page after successful login
-        router.push("/");
+        router.push(homePath);
       }
     } catch (err) {
-      setError(err.message);
+      setError(getAuthErrorMessage(err, copy));
     } finally {
       manualAuth.current = false;
       setLoading(false);
     }
   }
 
+  const isSuccess = error === copy.created;
+
   return (
-    <div style={{ fontFamily: "system-ui", maxWidth: 400, margin: "100px auto", padding: 20 }}>
-      <div style={{ background: "#292521", color: "#fff", padding: 20, borderRadius: 12, marginBottom: 20, textAlign: "center" }}>
-        <h1 style={{ margin: 0 }}>troCASH 🎁</h1>
-        <p style={{ margin: "5px 0 0 0" }}>Algarve · Troca coisas, serviços e horas</p>
-      </div>
+    <main className={styles.page}>
+      <header className={styles.header}>
+        <Link href={homePath} className={styles.brand} aria-label="troCASH">
+          <LogoMark size={54} />
+          <Wordmark compact />
+        </Link>
+        <Link href={homePath} className={styles.homeLink}>{copy.home}</Link>
 
-      <form onSubmit={handleAuth} style={{ display: "grid", gap: 12 }}>
-        <h2>{isSignup ? "Criar Conta" : "Entrar"}</h2>
+      </header>
 
-        <input
-          type="email"
-          name="email"
-          autoComplete="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-          style={{ padding: 10, borderRadius: 6, border: "1px solid #ddd" }}
-        />
+      <section className={styles.content}>
+        <div className={styles.card}>
+          <p className={styles.eyebrow}>ALGARVE · TROCASH</p>
+          <h1 className={styles.title}>{isSignup ? copy.createAccount : copy.signIn}</h1>
+          <p className={styles.description}>
+            {isSignup ? copy.signUpDescription : copy.signInDescription}
+          </p>
 
-        <input
-          type="password"
-          name="password"
-          autoComplete={isSignup ? "new-password" : "current-password"}
-          placeholder="Palavra-passe"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-          style={{ padding: 10, borderRadius: 6, border: "1px solid #ddd" }}
-        />
+          <form onSubmit={handleAuth} className={styles.form}>
+            <label className={styles.field}>
+              <span>{copy.email}</span>
+              <input
+                type="email"
+                name="email"
+                autoComplete="email"
+                placeholder="name@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </label>
 
-        {isSignup && (
-          <>
-            <input
-              type="text"
-              name="displayName"
-              autoComplete="name"
-              placeholder="Nome (opcional)"
-              value={displayName}
-              onChange={(e) => setDisplayName(e.target.value)}
-              style={{ padding: 10, borderRadius: 6, border: "1px solid #ddd" }}
-            />
+            <label className={styles.field}>
+              <span>{copy.password}</span>
+              <input
+                type="password"
+                name="password"
+                autoComplete={isSignup ? "new-password" : "current-password"}
+                placeholder={copy.password}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+            </label>
 
-            <select
-              value={area}
-              onChange={(e) => setArea(e.target.value)}
-              style={{ padding: 10, borderRadius: 6, border: "1px solid #ddd" }}
-            >
-              {locationsList.map((l) => (
-                <option key={l.id} value={l.name}>{l.name}</option>
-              ))}
-            </select>
-          </>
-        )}
+            {isSignup && (
+              <>
+                <label className={styles.field}>
+                  <span>{copy.name}</span>
+                  <input
+                    type="text"
+                    name="displayName"
+                    autoComplete="name"
+                    placeholder={copy.namePlaceholder}
+                    value={displayName}
+                    onChange={(e) => setDisplayName(e.target.value)}
+                    required
+                  />
+                </label>
 
-        {error && <div style={{ padding: 10, background: error.includes("✅") ? "#d4edda" : "#f8d7da", borderRadius: 6, color: error.includes("✅") ? "#155724" : "#721c24" }}>{error}</div>}
+                <label className={styles.field}>
+                  <span>{copy.area}</span>
+                  <select value={area} onChange={(e) => setArea(e.target.value)}>
+                    {locationsList.map((l) => (
+                      <option key={l.id} value={l.name}>{l.name}</option>
+                    ))}
+                  </select>
+                </label>
+              </>
+            )}
 
-        <button type="submit" disabled={loading} style={{ padding: 12, background: "#292521", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer" }}>
-          {loading ? "A processar..." : isSignup ? "Criar Conta" : "Entrar"}
-        </button>
+            {error && (
+              <div className={`${styles.notice} ${isSuccess ? styles.success : styles.error}`} role={isSuccess ? "status" : "alert"}>
+                {error}
+              </div>
+            )}
 
-        <button
-          type="button"
-          onClick={() => setIsSignup(!isSignup)}
-          style={{ padding: 12, background: "#f5efe9", color: "#292521", border: "1px solid #ddd", borderRadius: 6, cursor: "pointer" }}
-        >
-          {isSignup ? "Já tem conta? Entrar" : "Criar nova conta"}
-        </button>
-      </form>
-    </div>
+            <button type="submit" disabled={loading} className={styles.primaryButton}>
+              {loading ? copy.processing : isSignup ? copy.createAccount : copy.signIn}
+            </button>
+
+            <button type="button" onClick={() => setIsSignup(!isSignup)} className={styles.secondaryButton}>
+              {isSignup ? copy.toggleToSignIn : copy.toggleToSignUp}
+            </button>
+          </form>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+export default function AuthPage() {
+  return (
+    <Suspense fallback={<main className={styles.page} aria-busy="true" />}>
+      <AuthPageContent />
+    </Suspense>
   );
 }

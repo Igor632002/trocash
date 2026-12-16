@@ -274,6 +274,7 @@ export default function ChatView({ conversationId }) {
                                         maxWidth: "70%",
                                         padding: "10px 14px",
                                         borderRadius: "10px",
+                                        color: "#111936",
                                         background: mine
                                             ? "#e8f0ff"
                                             : "#f1f1f1"
@@ -315,7 +316,8 @@ export default function ChatView({ conversationId }) {
                     style={{
                         flex: 1,
                         resize: "vertical",
-                        padding: "10px"
+                        padding: "10px",
+                        color: "#111936"
                     }}
                 />
 

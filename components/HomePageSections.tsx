@@ -19,7 +19,7 @@ export function HomePageSections({ lang }: HomePageSectionsProps) {
     <div className="home-sections container">
       <TrustStrip copy={copy} />
       <BenefitsSection copy={copy} />
-      <PremiumTeaser copy={copy} setPremiumOpen={setPremiumOpen} />
+      {/* <PremiumTeaser copy={copy} setPremiumOpen={setPremiumOpen} /> */}
       <PremiumModal
         copy={copy}
         premiumOpen={premiumOpen}

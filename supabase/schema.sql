@@ -25,6 +25,7 @@ create table public.wishes (
   owner_id uuid not null references public.profiles(id) on delete cascade,
   title text not null,
   description text,
+  image_url text,
   example_urls text[],
   notes text,
   created_at timestamptz default now(),

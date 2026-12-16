@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { LogoMark2, Wordmark } from "@/components/LogoMark2";
 import { MenuIcon } from "@/components/Icons";
+import { useProfileDisplayName } from "@/lib/hooks/useProfileDisplayName";
 
 const MENU_LABELS = {
   pt: { open: "Abrir menu", close: "Fechar menu" },
@@ -26,6 +27,8 @@ export default function SiteHeader({
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const brandHref = copy?.brandHref ?? `/${lang}`;
+  const displayName = useProfileDisplayName(user);
+  const avatarInitial = Array.from(displayName.trim())[0]?.toUpperCase() || "U";
 
   return (
     <header className="topbar tc-nav site-header--teal">
@@ -37,7 +40,7 @@ export default function SiteHeader({
         <Wordmark compact />
       </a>
       <nav className={`desktop-nav ${menuOpen ? "main-nav--open" : ""}`}>
-        <button onClick={() => scrollTo && scrollTo("how")}>{copy?.navHow}</button>
+        {/* <button onClick={() => scrollTo && scrollTo("how")}>{copy?.navHow}</button> */}
         <button onClick={() => { scrollTo && scrollTo("explore"); }}>{copy?.navExplore}</button>
         {!hideGuestButtons && (
           <>
@@ -48,7 +51,8 @@ export default function SiteHeader({
             <button onClick={() => router.push("/chat")}>{copy?.navMessages}</button>
           </>
         )}
-        <button onClick={() => scrollTo && scrollTo("premium")}>{copy?.navAbout}</button>
+        {/* <button onClick={() => scrollTo && scrollTo("premium")}>{copy?.navAbout}</button> */}
+        {/* <a href={`/project/${lang}`}>{copy?.navAbout}</a> */}
       </nav>
       <div className="top-actions nav-actions quick">
         <div style={{ position: "relative" }}>
@@ -84,7 +88,7 @@ export default function SiteHeader({
 
         {user ? (
           <button className="avatar" onClick={() => setAccountOpen(true)}>
-            {(user.email || "U")[0].toUpperCase()}
+            {avatarInitial}
           </button>
         ) : (
           <button className="light-btn nav-btn" onClick={() => router.push("/auth")}>
