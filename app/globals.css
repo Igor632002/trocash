@@ -339,6 +339,8 @@ textarea {
   right: 0;
   z-index: 60;
   display: flex;
+  width: max-content;
+  max-width: calc(100vw - 24px);
   gap: 6px;
   padding: 8px;
   border: 1px solid rgba(255, 255, 255, .10);
@@ -368,6 +370,46 @@ textarea {
   background: transparent;
   color: #e9bb54;
   cursor: pointer;
+}
+
+.tc-nav .language-switch-button {
+  width: 56px;
+  min-width: 56px;
+  flex: 0 0 56px;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.tc-nav .language-switch-code {
+  display: none;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+
+.tc-nav .mobile-language-list {
+  display: none;
+  width: 100%;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, .10);
+}
+
+.tc-nav .mobile-language-button {
+  min-width: 44px;
+  min-height: 36px;
+  border: 1px solid rgba(236, 190, 86, .25);
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(244, 245, 243, .72);
+  cursor: pointer;
+}
+
+.tc-nav .mobile-language-button.active {
+  border-color: #e9bb54;
+  background: rgba(255, 255, 255, .08);
+  color: #fff0b1;
 }
 
 @media (max-width: 1180px) {
@@ -420,6 +462,10 @@ textarea {
   .tc-nav .top-actions {
     gap: 8px;
   }
+
+  .tc-nav .mobile-language-list {
+    display: flex;
+  }
 }
 
 @media (max-width: 480px) {
@@ -445,6 +491,20 @@ textarea {
 
   .tc-nav .wordmark--compact {
     font-size: 25px;
+  }
+
+  .tc-nav .language-switch-button {
+    width: 48px;
+    min-width: 48px;
+    flex-basis: 48px;
+  }
+
+  .tc-nav .language-switch-flag {
+    display: none;
+  }
+
+  .tc-nav .language-switch-code {
+    display: inline;
   }
 }
 
@@ -2188,9 +2248,9 @@ textarea {
 
   /* If space is tight, allow horizontal scroll for the actions area */
   .top-actions.quick {
-    overflow-x: auto;
+    overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
-    padding-bottom: 4px; /* small padding so scroll isn't cut off */
+    padding-bottom: 0;
   }
 }
 

@@ -38,6 +38,7 @@ export function SiteHeader({
   menuCloseLabel,
 }: SiteHeaderProps) {
   const [open, setOpen] = useState(false);
+  const [languageOpen, setLanguageOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const { user } = useAuth();
   const displayName = useProfileDisplayName(user);
@@ -55,13 +56,58 @@ export function SiteHeader({
 
         <nav className={`main-nav ${open ? "main-nav--open" : ""}`}>
           {navItems.map((item) => (
-            <a key={item.href} href={item.href}>
+            <a key={item.href} href={item.href} onClick={() => setOpen(false)}>
               {item.label}
             </a>
           ))}
+          <div className="mobile-language-list" aria-label={UI_COPY[activeLanguage].languageLabel}>
+            {languages.map((lang) => (
+              <Link
+                href={lang.href}
+                key={`mobile-${lang.code}`}
+                className={`mobile-language-button ${lang.code === activeLanguage ? "active" : ""}`}
+                aria-current={lang.code === activeLanguage ? "page" : undefined}
+                onClick={() => {
+                  setLanguageOpen(false);
+                  setOpen(false);
+                }}
+              >
+                {lang.code.toUpperCase()}
+              </Link>
+            ))}
+          </div>
         </nav>
 
         <div className="header-actions">
+          <div className="mobile-language-switch">
+            <button
+              type="button"
+              className="mobile-language-trigger"
+              aria-label={UI_COPY[activeLanguage].languageLabel}
+              aria-expanded={languageOpen}
+              onClick={() => setLanguageOpen((value) => !value)}
+            >
+              {activeLanguage.toUpperCase()}
+            </button>
+            {languageOpen && (
+              <div className="mobile-language-popover" role="menu">
+                {languages.map((lang) => (
+                  <Link
+                    href={lang.href}
+                    key={`popover-${lang.code}`}
+                    className={lang.code === activeLanguage ? "active" : ""}
+                    aria-current={lang.code === activeLanguage ? "page" : undefined}
+                    onClick={() => {
+                      setLanguageOpen(false);
+                      setOpen(false);
+                    }}
+                  >
+                    {lang.code.toUpperCase()}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
           <div className="language-list" aria-label={UI_COPY[activeLanguage].languageLabel}>
             {languages.map((lang) => (
               <Link

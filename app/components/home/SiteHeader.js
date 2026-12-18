@@ -51,13 +51,37 @@ export default function SiteHeader({
             <button onClick={() => router.push("/chat")}>{copy?.navMessages}</button>
           </>
         )}
+        <div className="mobile-language-list" aria-label={copy?.languageLabel || "Language"}>
+          {LANGUAGES?.map((l) => (
+            <button
+              key={l.code}
+              type="button"
+              className={"mobile-language-button " + (lang === l.code ? "active" : "")}
+              onClick={() => {
+                setLang && setLang(l.code);
+                setLanguageOpen && setLanguageOpen(false);
+                setMenuOpen(false);
+              }}
+              aria-current={lang === l.code ? "page" : undefined}
+              aria-label={l.label}
+            >
+              {l.code.toUpperCase()}
+            </button>
+          ))}
+        </div>
         {/* <button onClick={() => scrollTo && scrollTo("premium")}>{copy?.navAbout}</button> */}
         {/* <a href={`/project/${lang}`}>{copy?.navAbout}</a> */}
       </nav>
       <div className="top-actions nav-actions quick">
         <div style={{ position: "relative" }}>
-          <button className="nav-btn" onClick={() => setLanguageOpen && setLanguageOpen(v => !v)} aria-label="Idioma">
-            {LANGUAGES?.find(x => x.code === lang)?.flag}
+          <button
+            className="nav-btn language-switch-button"
+            onClick={() => setLanguageOpen && setLanguageOpen(v => !v)}
+            aria-label={copy?.languageLabel || "Idioma"}
+            aria-expanded={Boolean(languageOpen)}
+          >
+            <span className="language-switch-flag">{LANGUAGES?.find(x => x.code === lang)?.flag}</span>
+            <span className="language-switch-code">{lang.toUpperCase()}</span>
           </button>
           {languageOpen && (
             <div className="language-menu">
@@ -68,8 +92,11 @@ export default function SiteHeader({
                   onClick={() => {
                     setLang && setLang(l.code);
                     setLanguageOpen && setLanguageOpen(false);
+                    setMenuOpen(false);
                   }}
                   title={l.label}
+                  aria-label={l.label}
+                  aria-pressed={lang === l.code}
                 >
                   {l.flag}
                 </button>
