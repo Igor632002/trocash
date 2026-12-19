@@ -1,29 +1,24 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import "./globals1.css";
 import "./home-footer.css";
 import SetLang from "./components/SetLang.client";
+import { getLocalizedMetadata, SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Troca de coisas e serviços no Algarve – Faro, Lagos, Portimão",
   description:
     "Descubra oportunidades de troca de objetos e serviços em Faro, Lagos, Portimão e outras cidades do Algarve. Conecte-se com a comunidade local e troque sem dinheiro.",
-  alternates: {
-    canonical: "https://trocash.pt/",
-    languages: {
-      pt: "https://trocash.pt/",
-      en: "https://trocash.pt/en",
-      uk: "https://trocash.pt/uk",
-    },
-  },
-  openGraph: {
-    url: "https://trocash.pt/",
-    type: "website",
-  },
+  ...getLocalizedMetadata("/", "pt"),
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const requestedLocale = (await headers()).get("x-trocash-locale");
+  const lang = requestedLocale === "en" || requestedLocale === "uk" ? requestedLocale : "pt";
+
   return (
-    <html lang="pt" data-scroll-behavior="smooth">
+    <html lang={lang} data-scroll-behavior="smooth">
       <body>
         <SetLang />
         {children}

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { SiteHeader } from "@/components/SiteHeader";
 import SiteFooter from "@/app/components/home/SiteFooter";
 import { copy as uiCopy, HOME_PAGE_CONTENT } from "@/lib/uiResources";
+import { getLocalizedMetadata } from "@/lib/seo";
 
 const supportedLanguages = ["pt", "en", "uk"];
 const contactEmail = "trocash.pt@gmail.com";
@@ -10,6 +11,11 @@ export const dynamicParams = false;
 
 export function generateStaticParams() {
   return supportedLanguages.map((lang) => ({ lang }));
+}
+
+export async function generateMetadata({ params }) {
+  const { lang } = await params;
+  return getLocalizedMetadata("/contact", lang);
 }
 
 export default async function ContactPage({ params }) {

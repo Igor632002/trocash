@@ -28,8 +28,12 @@ export default function SetLang() {
       ? pathLanguage
       : null;
     const storedLanguage = window.localStorage.getItem("trocash-language");
+    const serverLanguage = document.documentElement.lang;
     const language = supportedLanguage
-      ?? LANGUAGES.find(({ code }) => code === storedLanguage)?.code
+      ?? (pathname === "/"
+        ? serverLanguage
+        : LANGUAGES.find(({ code }) => code === storedLanguage)?.code)
+      ?? serverLanguage
       ?? "pt";
 
     if (supportedLanguage) {

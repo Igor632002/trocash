@@ -1,10 +1,6 @@
 import { NextResponse } from 'next/server'
 
-// Map hostnames to a path prefix. Replace the example hostnames below with your real domains.
-// For example:
-//  'trocash.pt' -> serves content from '/pt' while URL stays as https://trocash.pt/
-//  'trocash.com' -> serves content from '/en' while URL stays as https://trocash.com/
-//  'trocash.ua' -> serves content from '/uk' while URL stays as https://trocash.ua/
+// Map hostnames to a path prefix while keeping the public URL unchanged.
 const domainMap = {
   'trocash.pt': '/pt',
   'www.trocash.pt': '/pt',
@@ -14,7 +10,24 @@ const domainMap = {
   // add or edit mappings for your real hostnames
 }
 
-export function middleware(req) {
+const localizedSections = new Set([
+  "contact",
+  "exchange",
+  "how",
+  "project",
+  "rules",
+  "safety",
+  "sustainable",
+  "worldwide",
+]);
+
+function getPathLocale(pathname) {
+  const segments = pathname.split("/").filter(Boolean);
+  const locale = localizedSections.has(segments[0]) ? segments[1] : segments[0];
+  return ["pt", "en", "uk"].includes(locale) ? locale : null;
+}
+
+export function proxy(req) {
   const host = req.headers.get('host') || ''
   const hostname = host.split(':')[0]
   const localePath = domainMap[hostname]
@@ -22,6 +35,9 @@ export function middleware(req) {
   if (pathname.startsWith('/assets/')) {
     return NextResponse.next()
   }
+  const requestHeaders = new Headers(req.headers)
+  const hostLocale = localePath?.slice(1)
+  requestHeaders.set('x-trocash-locale', getPathLocale(pathname) || hostLocale || 'pt')
   const hasLocalePrefix = ['/pt', '/en', '/uk'].some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   )
@@ -31,16 +47,16 @@ export function middleware(req) {
   // Routes that exist without a locale prefix and must not be rewritten
   const noRewrite = ['/auth', '/api', '/exchange', '/offers', '/profile', '/chat', '/chat-test']
   if (noRewrite.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
-    return NextResponse.next()
+    return NextResponse.next({ request: { headers: requestHeaders } })
   }
 
   if (localePath && !hasLocalePrefix && !hasSegmentLocale) {
     const url = req.nextUrl.clone()
     url.pathname = localePath + pathname
-    return NextResponse.rewrite(url)
+    return NextResponse.rewrite(url, { request: { headers: requestHeaders } })
   }
 
-  return NextResponse.next()
+  return NextResponse.next({ request: { headers: requestHeaders } })
 }
 
 export const config = {

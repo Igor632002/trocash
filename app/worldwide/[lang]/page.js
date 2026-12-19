@@ -3,6 +3,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import SiteFooter from "@/app/components/home/SiteFooter";
 import { WORLDWIDE_CONTENT } from "@/lib/worldwideContent";
 import { copy as uiCopy, HOME_PAGE_CONTENT } from "@/lib/uiResources";
+import { getLocalizedMetadata } from "@/lib/seo";
 
 const supportedLanguages = ["pt", "en", "uk"];
 
@@ -10,6 +11,11 @@ export const dynamicParams = false;
 
 export function generateStaticParams() {
   return supportedLanguages.map((lang) => ({ lang }));
+}
+
+export async function generateMetadata({ params }) {
+  const { lang } = await params;
+  return getLocalizedMetadata("/worldwide", lang);
 }
 
 export default async function WorldwidePage({ params }) {

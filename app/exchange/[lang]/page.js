@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import ExchangePage from "../page";
+import { getLocalizedMetadata } from "@/lib/seo";
 
 const supportedLanguages = ["pt", "en", "uk"];
 
@@ -7,6 +8,11 @@ export const dynamicParams = false;
 
 export function generateStaticParams() {
   return supportedLanguages.map((lang) => ({ lang }));
+}
+
+export async function generateMetadata({ params }) {
+  const { lang } = await params;
+  return getLocalizedMetadata("/exchange", lang);
 }
 
 export default async function LocalizedExchangePage({ params }) {
