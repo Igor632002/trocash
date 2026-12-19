@@ -4,10 +4,12 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { getOrCreateConversation } from "@/lib/dal/chat";
 import { supabase } from "@/lib/supabase";
+import { copy as UI_COPY } from "@/lib/uiResources";
 
-export default function ChatButton({ offerId, ownerId }) {
+export default function ChatButton({ offerId, ownerId, lang = "pt" }) {
     const router = useRouter();
     const [loading, setLoading] = useState(false);
+    const buttonLabel = UI_COPY[lang]?.messageButtonLabel || UI_COPY.pt.messageButtonLabel;
 
     async function handleChat() {
         if (loading) {
@@ -41,7 +43,7 @@ export default function ChatButton({ offerId, ownerId }) {
             }
 
             const chatUrl =
-                "/chat/" + conversation.conversation_id;
+                `/chat/${conversation.conversation_id}?lang=${lang}`;
 
             router.push(chatUrl);
         } catch (error) {
@@ -59,7 +61,7 @@ export default function ChatButton({ offerId, ownerId }) {
             disabled={loading}
             className="gold-btn large btn-centered"
         >
-            {loading ? "..." : "Escrever"}
+            {loading ? "..." : buttonLabel}
         </button>
     );
 }

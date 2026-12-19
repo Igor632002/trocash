@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 
-export default function PageControls() {
+export default function PageControls({ style, backHref }) {
     const router = useRouter();
 
     const container = {
@@ -30,8 +30,12 @@ export default function PageControls() {
         lineHeight: 1,
     };
 
-
     const goBack = () => {
+        if (backHref) {
+            router.push(backHref);
+            return;
+        }
+
         if (typeof window !== "undefined" && window.history.length > 1) {
             router.back();
             return;
@@ -63,9 +67,10 @@ export default function PageControls() {
 
         router.push("/offers");
     };
+
     return (
-        <div style={container}>
-            <button style={circle} onClick={goBack} aria-label="Back">←</button> 
+        <div style={{ ...container, ...style }}>
+            <button style={circle} onClick={goBack} aria-label="Back">←</button>
             <button style={circle} onClick={() => router.push("/")} aria-label="Close">×</button>
         </div>
     );

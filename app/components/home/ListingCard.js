@@ -28,7 +28,8 @@ export default function ListingCard({ offer, index, copy, proposeExchange }) {
         <button
           className="mini-btn gold-btn offer-button"
           onClick={() => {
-            const url = `/offers/${offer.id}`;
+            const language = window.location.pathname.match(/^\/exchange\/(pt|en|uk)(?:\/|$)/)?.[1] || "pt";
+            const url = `/offers/${offer.id}?lang=${language}`;
             try {
               window.open(url, "_blank", "noopener,noreferrer");
             } catch (e) {

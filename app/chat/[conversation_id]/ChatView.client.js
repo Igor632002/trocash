@@ -2,14 +2,30 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import PageControls from "@/app/components/PageControls.client";
+import { copy as UI_COPY } from "@/lib/uiResources";
 
-export default function ChatView({ conversationId }) {
+export default function ChatView({ conversationId, language }) {
     const [messages, setMessages] = useState([]);
     const [text, setText] = useState("");
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
     const [sending, setSending] = useState(false);
     const [error, setError] = useState("");
+    const [activeLanguage, setActiveLanguage] = useState(language || "pt");
+    const ui = UI_COPY[activeLanguage] || UI_COPY.pt;
+
+    useEffect(() => {
+        const storedLanguage = window.localStorage.getItem("trocash-language");
+        const selectedLanguage = ["pt", "en", "uk"].includes(language)
+            ? language
+            : ["pt", "en", "uk"].includes(storedLanguage)
+                ? storedLanguage
+                : "pt";
+
+        setActiveLanguage(selectedLanguage);
+        document.documentElement.lang = selectedLanguage;
+    }, [language]);
 
     useEffect(() => {
         loadChat();
@@ -98,7 +114,7 @@ export default function ChatView({ conversationId }) {
             const currentUser = userData?.user;
 
             if (!currentUser) {
-                setError("Please sign in.");
+                setError("chatSignInRequired");
                 return;
             }
 
@@ -160,7 +176,7 @@ export default function ChatView({ conversationId }) {
 
         } catch (err) {
             console.error("Chat loading error:", err);
-            setError(err?.message || "Failed to load chat.");
+            setError(err?.message || "failedToLoadChat");
         } finally {
             setLoading(false);
         }
@@ -174,7 +190,7 @@ export default function ChatView({ conversationId }) {
         }
 
         if (!user) {
-            setError("Please sign in.");
+            setError("chatSignInRequired");
             return;
         }
 
@@ -206,7 +222,7 @@ export default function ChatView({ conversationId }) {
             setText("");
         } catch (err) {
             console.error("Send message error:", err);
-            setError(err?.message || "Failed to send message.");
+            setError(err?.message || "failedToSendMessage");
         } finally {
             setSending(false);
         }
@@ -222,7 +238,7 @@ export default function ChatView({ conversationId }) {
     if (loading) {
         return (
             <div style={{ padding: "30px" }}>
-                Loading chat...
+                {ui.loadingChat}
             </div>
         );
     }
@@ -231,15 +247,25 @@ export default function ChatView({ conversationId }) {
         <main
             style={{
                 maxWidth: "700px",
-                margin: "40px auto",
+                margin: "16px auto",
                 padding: "20px"
             }}
         >
-            <h1>Chat</h1>
+            <h1>{ui.chatTitle}</h1>
 
-            <p>
-                Conversation: {conversationId}
-            </p>
+            <div
+                style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: "12px"
+                }}
+            >
+                <p style={{ margin: 0 }}>
+                    {ui.conversationLabel}: {conversationId}
+                </p>
+                <PageControls style={{ marginBottom: 0, width: "auto" }} />
+            </div>
 
             <div
                 style={{
@@ -252,7 +278,7 @@ export default function ChatView({ conversationId }) {
                 }}
             >
                 {messages.length === 0 ? (
-                    <p>No messages yet.</p>
+                    <p>{ui.noMessages}</p>
                 ) : (
                     messages.map((item) => {
                         const mine =
@@ -295,7 +321,11 @@ export default function ChatView({ conversationId }) {
                         marginBottom: "10px"
                     }}
                 >
-                    {error}
+                    {{
+                        chatSignInRequired: ui.chatSignInRequired,
+                        failedToLoadChat: ui.failedToLoadChat,
+                        failedToSendMessage: ui.failedToSendMessage
+                    }[error] || error}
                 </div>
             )}
 
@@ -311,7 +341,7 @@ export default function ChatView({ conversationId }) {
                         setText(event.target.value)
                     }
                     onKeyDown={handleKeyDown}
-                    placeholder="Escreva uma mensagem..."
+                    placeholder={ui.messagePlaceholder}
                     rows={2}
                     style={{
                         flex: 1,
@@ -327,7 +357,7 @@ export default function ChatView({ conversationId }) {
                     disabled={sending || !text.trim()}
                     className="gold-btn large"
                 >
-                    {sending ? "..." : "Enviar"}
+                    {sending ? ui.sendingButton : ui.sendButton}
                 </button>
             </div>
         </main>
