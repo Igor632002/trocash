@@ -89,28 +89,49 @@ export default function InterestedButton({ offerId, copy: copyProp, lang }) {
       {error && <div style={{ color: "red", marginTop: 8 }}>{error}</div>}
 
       {authModalOpen && (
-        <div className="panel modal-backdrop" role="dialog" aria-modal="true" onClick={() => setAuthModalOpen(false)}>
-          <aside className="drawer modal" onClick={(e) => e.stopPropagation()}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <h3 style={{ margin: 0 }}>{copy.signInTitle}</h3>
-              <button className="close" onClick={() => setAuthModalOpen(false)}>×</button>
-            </div>
-            <p style={{ marginTop: 10 }}>{copy.signInText}</p>
-            <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
+        <div
+          className="offer-auth-modal-backdrop"
+          onClick={() => setAuthModalOpen(false)}
+        >
+          <section
+            className="offer-auth-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="offer-auth-modal-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="offer-auth-modal__header">
+              <h2 id="offer-auth-modal-title">{copy.signInTitle}</h2>
               <button
-                className="gold-btn large btn-centered"
+                type="button"
+                className="offer-auth-modal__close"
+                aria-label={copy.cancelButton}
+                onClick={() => setAuthModalOpen(false)}
+              >
+                ×
+              </button>
+            </div>
+            <p className="offer-auth-modal__text">{copy.signInText}</p>
+            <div className="offer-auth-modal__actions">
+              <button
+                type="button"
+                className="offer-auth-modal__primary"
                 onClick={() => {
                   setAuthModalOpen(false);
-                  if (typeof window !== "undefined") window.location.href = "/auth";
+                  window.location.href = `/auth?lang=${locale}`;
                 }}
               >
                 {copy.signInButton}
               </button>
-              <button className="nav-btn ghost-btn" onClick={() => setAuthModalOpen(false)}>
+              <button
+                type="button"
+                className="offer-auth-modal__cancel"
+                onClick={() => setAuthModalOpen(false)}
+              >
                 {copy.cancelButton}
               </button>
             </div>
-          </aside>
+          </section>
         </div>
       )}
     </>

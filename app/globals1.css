@@ -100,6 +100,108 @@ button, input { font: inherit; }
   color: #fff;
 }
 
+.offer-auth-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(1, 18, 25, .78);
+  backdrop-filter: blur(8px);
+}
+
+.offer-auth-modal {
+  width: min(440px, 100%);
+  max-height: min(100%, 520px);
+  overflow: auto;
+  padding: 28px;
+  border: 1px solid var(--line-gold);
+  border-radius: 20px;
+  background: #07222d;
+  box-shadow: 0 32px 80px rgba(0, 0, 0, .5);
+}
+
+.offer-auth-modal__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.offer-auth-modal__header h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: 21px;
+  line-height: 1.35;
+}
+
+.offer-auth-modal__close {
+  display: grid;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.offer-auth-modal__text {
+  margin: 14px 0 22px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.offer-auth-modal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.offer-auth-modal__primary,
+.offer-auth-modal__cancel {
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.offer-auth-modal__primary {
+  flex: 1 1 220px;
+  border: 1px solid var(--line-gold);
+  background: linear-gradient(135deg, #b87812, #e4b85d);
+  color: #fff;
+}
+
+.offer-auth-modal__cancel {
+  flex: 0 0 auto;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+}
+
+@media (max-width: 480px) {
+  .offer-auth-modal {
+    padding: 22px;
+  }
+
+  .offer-auth-modal__actions {
+    flex-direction: column;
+  }
+
+  .offer-auth-modal__primary,
+  .offer-auth-modal__cancel {
+    width: 100%;
+  }
+}
+
 .home-profile-modal .avatar {
   display: grid;
   width: 50px;
