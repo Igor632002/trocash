@@ -2,6 +2,7 @@
 import React from "react"
 import { createPortal } from "react-dom"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import styles from "./offers.module.css"
 
 export default function OffersNav({ copy }) {
     const router = useRouter()
@@ -45,11 +46,11 @@ export default function OffersNav({ copy }) {
     // On small screens the nav is teleported to <body> via a portal so it isn't
     // trapped inside the header's containing block (the header uses backdrop-filter,
     // which makes `position: fixed` descendants pin to the header instead of the viewport).
-    // Positioning/layout for this state lives in globals.css (.desktop-nav.bottom-fixed).
+    // The mobile navigation is styled independently because it is rendered in a portal.
     if (isSmall) {
         if (!mounted) return null
         return createPortal(
-            <nav className="desktop-nav always-show bottom-fixed">
+            <nav className={`${styles.navigation} ${styles.mobileNavigation}`}>
                 {navButtons}
             </nav>,
             document.body
@@ -57,7 +58,7 @@ export default function OffersNav({ copy }) {
     }
 
     return (
-        <nav className="desktop-nav always-show">
+        <nav className={styles.navigation}>
             {navButtons}
         </nav>
     )

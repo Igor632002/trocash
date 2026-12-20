@@ -92,9 +92,18 @@
 .menuButton {
   display: grid;
   place-items: center;
-  color: var(--dash-gold);
+  width: 44px;
+  height: 44px;
   padding: 8px;
+  border: 0;
+  border-radius: 50%;
+  color: var(--dash-gold);
+  background: transparent;
+  cursor: pointer;
 }
+
+.menuButton:hover { background: rgba(228,187,82,.24); }
+.menuButton:focus-visible { outline: 2px solid var(--dash-gold); outline-offset: 2px; }
 
 .menu {
   position: absolute;
@@ -209,9 +218,11 @@
   white-space: nowrap;
 }
 
+.tab { color: #fff; background: #0c595d; }
+.tab:hover { background: #08474a; }
 .tabActive { color: #172126; background: linear-gradient(120deg, #e1b54c, #f1d27b); font-weight: 600; }
 .tabActive svg { color: #203033; }
-.tab svg { color: var(--dash-gold); }
+.tab svg { color: #fff; }
 
 .panel {
   margin-top: 20px;
@@ -241,8 +252,15 @@
   border: 1px solid var(--dash-gold);
   border-radius: 999px;
   color: var(--dash-gold);
+  background: #123d3e;
+  font-family: inherit;
   font-size: 12px;
+  cursor: pointer;
+  transition: background .2s;
 }
+
+.sectionHeading button:hover { background: #1b5655; }
+.sectionHeading button:focus-visible { outline: 2px solid var(--dash-gold); outline-offset: 3px; }
 
 .offerRow {
   display: grid;
@@ -334,6 +352,7 @@
   transition: background .2s;
 }
 
+.quickGrid button { background: transparent; font-family: inherit; }
 .quickGrid a:hover, .quickGrid button:hover { background: rgba(228,187,82,.09); }
 .quickGrid svg { color: var(--dash-gold); }
 .footer { display: flex; align-items: center; gap: 18px; margin-top: 34px; color: var(--dash-muted); text-align: center; font-size: 12px; }

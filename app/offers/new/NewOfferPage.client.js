@@ -7,12 +7,15 @@ import { useOffers } from "@/lib/hooks/useOffers";
 import { useCategories } from "@/lib/hooks/useCategories";
 import { useLocations } from "@/lib/hooks/useLocations";
 import NewOfferModal from "@/app/components/home/NewOfferModal";
+import { copy as uiCopy, LANGUAGES } from "@/lib/uiResources";
 
-export default function NewOfferPageClient({ copy }) {
+export default function NewOfferPageClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const returnTo = searchParams.get("returnTo") || "/offers";
   const { user, loading: authLoading } = useAuth();
+  const [lang, setLang] = React.useState(null);
+  const copy = uiCopy[lang || "pt"];
   const [category, setCategory] = React.useState("");
   const { categoriesList } = useCategories();
   const { locationsList } = useLocations();
@@ -28,6 +31,11 @@ export default function NewOfferPageClient({ copy }) {
   const [heroActive, setHeroActive] = React.useState(null);
 
   useEffect(() => {
+    const storedLanguage = window.localStorage.getItem("trocash-language");
+    setLang(LANGUAGES.find(({ code }) => code === storedLanguage)?.code ?? "pt");
+  }, []);
+
+  useEffect(() => {
     if (!authLoading && !user) {
       router.replace("/auth");
       return;
@@ -41,8 +49,8 @@ export default function NewOfferPageClient({ copy }) {
     setForm((prev) => ({ ...prev, category }));
   }, [category, setForm]);
 
-  if (authLoading || !newOfferOpen) {
-    return <main className="site-shell tc-page" style={{ padding: 20 }}>Carregando...</main>;
+  if (authLoading || !newOfferOpen || !lang) {
+    return <main className="site-shell tc-page" style={{ padding: 20 }}>{copy.offerLoading}</main>;
   }
 
   return (
@@ -76,7 +84,7 @@ export default function NewOfferPageClient({ copy }) {
           className="nav-btn"
           onClick={() => router.push("/offers")}
         >
-          Voltar às ofertas
+          {copy.backToOffers}
         </button>
       </div>
     </main>

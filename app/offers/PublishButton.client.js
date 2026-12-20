@@ -2,6 +2,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/lib/hooks/useAuth";
 import React from "react";
+import styles from "./offers.module.css";
 
 export default function PublishButton() {
   const router = useRouter();
@@ -20,7 +21,7 @@ export default function PublishButton() {
   }
 
   return (
-    <button type="button" className="gold-btn" onClick={handleClick}>
+    <button type="button" className={styles.publish} onClick={handleClick}>
       ＋ Publicar
     </button>
   );

@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { copy as UI_COPY } from "@/lib/uiResources";
+import styles from "./offers.module.css";
 
 const L = UI_COPY.pt;
 
@@ -34,15 +35,15 @@ export default function OfferActions({ id, onDone }) {
   }
 
   return (
-    <div className="offer-actions">
-      <div className="offer-actions-row">
-        <a className="nav-btn" href={`/offers/${id}/edit`}>{L.editButton}</a>
-        <button className="nav-btn" onClick={() => doAction("done")} disabled={loading}>{L.doneButton}</button>
-        <button className="nav-btn" onClick={() => doAction("hide")} disabled={loading}>{L.hideButton}</button>
+    <div className={styles.offerActions}>
+      <div className={styles.actionRow}>
+        <a href={`/offers/${id}/edit`}>{L.editButton}</a>
+        <button onClick={() => doAction("done")} disabled={loading}>{L.doneButton}</button>
+        <button onClick={() => doAction("hide")} disabled={loading}>{L.hideButton}</button>
       </div>
-      <div className="offer-actions-row">
-        <button className="nav-btn" onClick={() => doAction("active")} disabled={loading}>{L.showButton}</button>
-        <button className="nav-btn" onClick={() => doAction("delete")} disabled={loading}>{L.deleteButton}</button>
+      <div className={styles.actionRow}>
+        <button onClick={() => doAction("active")} disabled={loading}>{L.showButton}</button>
+        <button onClick={() => doAction("delete")} disabled={loading}>{L.deleteButton}</button>
       </div>
     </div>
   );

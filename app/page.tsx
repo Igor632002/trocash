@@ -1,7 +1,5 @@
 import HomeLanding from "@/components/HomeLanding";
-import type { LangCode } from "@/lib/uiResources";
 
-export default function HomePage({ initialLang = "pt" }: { initialLang?: LangCode }) 
-{
-  return <HomeLanding initialLang={initialLang} />;
+export default function HomePage() {
+  return <HomeLanding initialLang="pt" />;
 }

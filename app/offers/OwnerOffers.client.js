@@ -5,6 +5,7 @@ import OfferActions from "./OfferActions.client";
 import demoListings from "@/lib/data/demoListings";
 import { useRouter } from "next/navigation";
 import { copy as UI_COPY } from "@/lib/uiResources";
+import styles from "./offers.module.css";
 const L = UI_COPY.pt;
 
 export default function OwnerOffers({ ownerId }) {
@@ -49,27 +50,26 @@ export default function OwnerOffers({ ownerId }) {
     return () => { mounted = false; };
   }, [ownerId, router]);
 
-  if (loading) return <div style={{ padding: 20 }}>Carregando...</div>;
+  if (loading) return <div className={styles.content}>Carregando...</div>;
   if (!user) return null;
   if (user.id !== ownerId) return (
-    <main style={{ padding: 20 }}>
+    <div className={styles.content}>
       <h1>Não autorizado</h1>
-    </main>
+    </div>
   );
 
   return (
     <>
-      <section className="content-section section" style={{ padding: 20 }}>
-        <div style={{ maxWidth: 900, margin: "0 auto" }}>
-          <h1 style={{ marginBottom: 8 }}>{L.ownerOffersHeading}</h1>
+      <section className={styles.content}>
+        <div>
+          <h1 className={styles.heading}>{L.ownerOffersHeading}</h1>
 
-          <hr></hr>
           <section>
             {offers.length === 0 ? (
               <p>{L.noResults}</p>
             ) : (
 
-              <ul className="listing-grid" style={{ listStyle: "none", padding: 0 }}>
+              <ul className={styles.list}>
                 {offers.map(o => {
                   const img =
                     o.image_url ||
@@ -84,29 +84,28 @@ export default function OwnerOffers({ ownerId }) {
                       : null;
 
                   return (
-                    <li key={o.id} style={{ listStyle: 'none', padding: 0, marginBottom: 14 }}>
-                      <article className="listing-card card">
+                    <li key={o.id}>
+                      <article className={styles.offer}>
                         <div
-                          className="listing-image"
+                          className={styles.image}
                           style={{
                             backgroundImage: `url(${img})`,
                             filter: isHidden ? "grayscale(40%) brightness(60%)" : undefined,
                             opacity: isHidden ? 0.6 : 1,
                           }}
                         >
-                          {/* optional badge area kept empty to match main listing card */}
                         </div>
 
-                        <div className="listing-body card-body">
-                          <h3 style={{ margin: '6px 0 6px', color: '#1a73e8' }}>{o.title || `Oferta ${o.id}`}</h3>
+                        <div className={styles.offerDetails}>
+                          <h3 className={styles.offerTitle}>{o.title || `Oferta ${o.id}`}</h3>
                           {statusLabel && (
-                            <div style={{ marginTop: -2, marginBottom: 6, fontSize: 13, color: '#8a6d3b', textTransform: 'lowercase' }}>
+                            <div className={styles.status}>
                               {statusLabel}
                             </div>
                           )}
-                          <small style={{ marginBottom: 6 }}>{o.area} · {o.wish}</small>
-                          <div className="swap-line meta">
-                            <span>{L.descriptionLabel || 'Descrição'}</span>
+                          <small className={styles.meta}>{o.area} · {o.wish}</small>
+                          <div className={styles.description}>
+                            <span>{L.descriptionLabel || 'Descrição'}: </span>
                             <b>{(o.description || o.details || '').split('\n')[0] || o.wish || '—'}</b>
                           </div>
 

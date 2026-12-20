@@ -695,6 +695,10 @@ button, input { font: inherit; }
   cursor: pointer;
 }
 
+.site-header .menu-button { display: none; border-radius: 50%; }
+.site-header .menu-button:hover { background: rgba(228,187,82,.24); }
+.site-header .menu-button:focus-visible { outline: 2px solid #e4bb52; outline-offset: 2px; }
+
 .hero {
   position: relative;
   min-height: 385px;
@@ -1404,6 +1408,7 @@ button, input { font: inherit; }
 
 @media (max-width: 900px) {
   .site-header { height: 74px; }
+  .site-header .menu-button { display: grid; }
   .wordmark--compact { font-size: 29px; }
   .header-actions { gap: 8px; }
   .mobile-language-switch { display: block; }

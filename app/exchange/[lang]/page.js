@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import ExchangePage from "../page";
+import ExchangePage from "../ExchangePage.client";
 import { getLocalizedMetadata } from "@/lib/seo";
 
 const supportedLanguages = ["pt", "en", "uk"];

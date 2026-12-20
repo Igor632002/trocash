@@ -60,22 +60,6 @@ export function SiteHeader({
               {item.label}
             </a>
           ))}
-          <div className="mobile-language-list" aria-label={UI_COPY[activeLanguage].languageLabel}>
-            {languages.map((lang) => (
-              <Link
-                href={lang.href}
-                key={`mobile-${lang.code}`}
-                className={`mobile-language-button ${lang.code === activeLanguage ? "active" : ""}`}
-                aria-current={lang.code === activeLanguage ? "page" : undefined}
-                onClick={() => {
-                  setLanguageOpen(false);
-                  setOpen(false);
-                }}
-              >
-                {lang.code.toUpperCase()}
-              </Link>
-            ))}
-          </div>
         </nav>
 
         <div className="header-actions">
