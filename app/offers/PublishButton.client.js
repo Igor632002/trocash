@@ -3,12 +3,14 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/lib/hooks/useAuth";
 import React from "react";
 import styles from "./offers.module.css";
+import { useOffersCopy } from "./OffersLanguage.client";
 
 export default function PublishButton() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { user } = useAuth();
+  const copy = useOffersCopy();
 
   const currentUrl = React.useMemo(() => {
     const search = searchParams?.toString();
@@ -22,7 +24,7 @@ export default function PublishButton() {
 
   return (
     <button type="button" className={styles.publish} onClick={handleClick}>
-      ＋ Publicar
+      ＋ {copy.offersPublish}
     </button>
   );
 }

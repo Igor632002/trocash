@@ -47,8 +47,11 @@ export default function SiteHeader({
             <button onClick={() => { if (!user) router.push("/auth"); else router.push(`/offers?owner=${user.id}`); }}>
               {copy?.navMine}
             </button>
-            <button onClick={() => { setWishlistReturnTo?.(null); setWishlistOpen(true); }}>{copy?.navWish}</button>
+            <button onClick={() => { setMenuOpen(false); setWishlistReturnTo?.(null); setWishlistOpen(true); }}>{copy?.navWish}</button>
             <button onClick={() => router.push("/chat")}>{copy?.navMessages}</button>
+            <button className="mobile-publish-action" onClick={() => { setMenuOpen(false); if (!user) router.push("/auth"); else setNewOfferOpen(true); }}>
+              +&nbsp;{copy?.publishOfferButton}
+            </button>
           </>
         )}
         <div className="mobile-language-list" aria-label={copy?.languageLabel || "Language"}>
@@ -106,8 +109,8 @@ export default function SiteHeader({
         </div>
         {!hideGuestButtons && (
           <>
-            <button className="nav-btn" onClick={() => { setWishlistReturnTo?.(null); setWishlistOpen(true); }} aria-label={copy?.wishlistAria || "Lista de Desejos"}>♡</button>
-            <button className="light-btn nav-btn" onClick={() => { if (!user) router.push("/auth"); else setNewOfferOpen(true); }}>
+            <button className="nav-btn wishlist-shortcut" onClick={() => { setWishlistReturnTo?.(null); setWishlistOpen(true); }} aria-label={copy?.wishlistAria || "Lista de Desejos"}>♡</button>
+            <button className="light-btn nav-btn publish-shortcut" onClick={() => { if (!user) router.push("/auth"); else setNewOfferOpen(true); }}>
               +&nbsp;{copy?.publishOfferButton}
             </button>
           </>

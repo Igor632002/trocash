@@ -308,6 +308,10 @@ textarea {
   color: #fff0b1;
 }
 
+.tc-nav .desktop-nav .mobile-publish-action {
+  display: none;
+}
+
 .tc-nav .top-actions {
   align-items: center;
   gap: 22px;
@@ -2329,6 +2333,77 @@ textarea {
     align-items: center !important;
     visibility: visible !important;
     opacity: 1 !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .tc-nav {
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .tc-nav .top-actions.quick {
+    overflow: visible;
+  }
+
+  .tc-nav .top-actions > .wishlist-shortcut,
+  .tc-nav .top-actions > .publish-shortcut {
+    display: none !important;
+  }
+
+  .tc-nav .desktop-nav .mobile-publish-action {
+    display: block;
+  }
+}
+
+@media (max-width: 360px) {
+  .tc-nav {
+    padding: 0 8px;
+  }
+
+  .tc-nav .brand {
+    gap: 4px;
+  }
+
+  .tc-nav .logo-mark {
+    width: clamp(34px, 11vw, 44px);
+    height: clamp(34px, 11vw, 44px);
+  }
+
+  .tc-nav .wordmark--compact {
+    font-size: clamp(18px, 5.5vw, 22px);
+  }
+
+  .tc-nav .top-actions {
+    gap: 4px;
+  }
+
+  .tc-nav .language-switch-button {
+    width: 44px;
+    min-width: 44px;
+    flex-basis: 44px;
+  }
+
+  .tc-nav .top-actions > .light-btn {
+    padding-inline: 8px;
+  }
+}
+
+@media (max-width: 320px) {
+  .tc-nav {
+    padding-inline: 6px;
+  }
+
+  .tc-nav .wordmark--compact {
+    font-size: 17px;
+  }
+
+  .tc-nav .top-actions {
+    gap: 2px;
+  }
+
+  .tc-nav .top-actions > .light-btn {
+    padding-inline: 4px;
   }
 }
 

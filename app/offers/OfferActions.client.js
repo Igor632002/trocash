@@ -2,17 +2,16 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-import { copy as UI_COPY } from "@/lib/uiResources";
 import styles from "./offers.module.css";
-
-const L = UI_COPY.pt;
+import { useOffersCopy } from "./OffersLanguage.client";
 
 export default function OfferActions({ id, onDone }) {
+  const L = useOffersCopy();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
   async function doAction(action) {
-    if (action === "delete" && !confirm(L.deleteConfirmation || "Видалити цю пропозицію?")) return;
+    if (action === "delete" && !confirm(L.deleteConfirmation)) return;
     setLoading(true);
 
     try {
@@ -28,7 +27,7 @@ export default function OfferActions({ id, onDone }) {
       if (typeof onDone === "function") onDone();
       else router.refresh();
     } catch (e) {
-      alert((L.noResults || "Помилка") + ": " + e.message);
+      alert(L.offersActionError + ": " + e.message);
     } finally {
       setLoading(false);
     }

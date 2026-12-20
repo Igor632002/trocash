@@ -3,8 +3,10 @@ import React from "react"
 import { createPortal } from "react-dom"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import styles from "./offers.module.css"
+import { useOffersCopy } from "./OffersLanguage.client"
 
-export default function OffersNav({ copy }) {
+export default function OffersNav() {
+    const copy = useOffersCopy()
     const router = useRouter()
     const pathname = usePathname()
     const searchParams = useSearchParams()
@@ -34,10 +36,10 @@ export default function OffersNav({ copy }) {
 
     const navButtons = (
         <>
-            <button onClick={() => router.push("/#explore")}>{copy?.navExplore || "Explorar"}</button>
-            <button onClick={() => router.push(`/profile?returnTo=${encodeURIComponent(currentUrl)}`)}>{copy?.navMine || "Meu perfil"}</button>
-            <button onClick={() => router.push("/#wishlist")}>{copy?.navWish || "Lista de Desejos"}</button>
-            <button onClick={() => router.push("/chat")}>{copy?.navMessages || "Mensagens"}</button>
+            <button onClick={() => router.push("/#explore")}>{copy.offersExplore}</button>
+            <button onClick={() => router.push(`/profile?returnTo=${encodeURIComponent(currentUrl)}`)}>{copy.accountModalTitle}</button>
+            <button onClick={() => router.push("/#wishlist")}>{copy.navWish}</button>
+            <button onClick={() => router.push("/chat")}>{copy.navMessages}</button>
             {/* <button onClick={() => router.push("/#how")}>{copy?.navHow || "Como funciona"}</button>
             <button onClick={() => router.push("/#premium")}>{copy?.navAbout || "Sobre"}</button> */}
         </>

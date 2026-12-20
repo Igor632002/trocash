@@ -4,11 +4,11 @@ import { supabase } from "@/lib/supabase";
 import OfferActions from "./OfferActions.client";
 import demoListings from "@/lib/data/demoListings";
 import { useRouter } from "next/navigation";
-import { copy as UI_COPY } from "@/lib/uiResources";
 import styles from "./offers.module.css";
-const L = UI_COPY.pt;
+import { useOffersCopy } from "./OffersLanguage.client";
 
 export default function OwnerOffers({ ownerId }) {
+  const L = useOffersCopy();
   const router = useRouter();
   const [user, setUser] = useState(null);
   const [offers, setOffers] = useState([]);
@@ -50,11 +50,11 @@ export default function OwnerOffers({ ownerId }) {
     return () => { mounted = false; };
   }, [ownerId, router]);
 
-  if (loading) return <div className={styles.content}>Carregando...</div>;
+  if (loading) return <div className={styles.content}>{L.offerLoading}</div>;
   if (!user) return null;
   if (user.id !== ownerId) return (
     <div className={styles.content}>
-      <h1>Não autorizado</h1>
+      <h1>{L.offersUnauthorized}</h1>
     </div>
   );
 
@@ -78,9 +78,9 @@ export default function OwnerOffers({ ownerId }) {
 
                   const isHidden = o.status && o.status !== "active";
                   const statusLabel = o.status === "paused"
-                    ? "Oculta"
+                    ? L.hiddenLabel
                     : o.status === "done"
-                      ? "Concluída"
+                      ? L.offersCompleted
                       : null;
 
                   return (
@@ -97,7 +97,7 @@ export default function OwnerOffers({ ownerId }) {
                         </div>
 
                         <div className={styles.offerDetails}>
-                          <h3 className={styles.offerTitle}>{o.title || `Oferta ${o.id}`}</h3>
+                          <h3 className={styles.offerTitle}>{o.title || `${L.offersItem} ${o.id}`}</h3>
                           {statusLabel && (
                             <div className={styles.status}>
                               {statusLabel}
@@ -105,7 +105,7 @@ export default function OwnerOffers({ ownerId }) {
                           )}
                           <small className={styles.meta}>{o.area} · {o.wish}</small>
                           <div className={styles.description}>
-                            <span>{L.descriptionLabel || 'Descrição'}: </span>
+                            <span>{L.descriptionLabel}: </span>
                             <b>{(o.description || o.details || '').split('\n')[0] || o.wish || '—'}</b>
                           </div>
 

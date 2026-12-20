@@ -8,6 +8,7 @@ import PublishButton from "./PublishButton.client";
 import OffersNav from "./OffersNav.client";
 import { getServerAuthSession } from "@/lib/auth/cookie-server";
 import { LogoMark, Wordmark } from "@/components/LogoMark";
+import { OffersLanguage, OffersText } from "./OffersLanguage.client";
 import styles from "./offers.module.css";
 
 function Logo({ compact = false }) {
@@ -38,7 +39,7 @@ export default async function OffersPage(props) {
 
     if (session.id !== owner) {
       return (
-        <main className={styles.page}>
+        <OffersLanguage><main className={styles.page}>
           <header className={styles.header}>
             <a className={styles.brandLink} href="/">
               <Logo />
@@ -49,14 +50,14 @@ export default async function OffersPage(props) {
             </div>
           </header>
           <div className={styles.content}>
-            <h1>Não autorizado</h1>
+            <h1><OffersText textKey="offersUnauthorized" /></h1>
           </div>
-        </main>
+        </main></OffersLanguage>
       );
     }
 
     return (
-      <main className={styles.page}>
+      <OffersLanguage><main className={styles.page}>
         <header className={styles.header}>
           <a className={styles.brandLink} href="/">
             <Logo />
@@ -73,13 +74,13 @@ export default async function OffersPage(props) {
         <footer className={styles.footer}>
           <div>
             <Logo compact />
-            <p>Troca de coisas e serviços no Algarve.</p>
-            <small>Comunidade · Confiança · Liberdade</small>
+            <p><OffersText textKey="offersFooterDescription" /></p>
+            <small><OffersText textKey="offersFooterValues" /></small>
           </div>
-          <div><b>Ajuda</b><a href="/">Sobre</a><a href="/">Como funciona</a></div>
+          <div><b><OffersText textKey="offersHelp" /></b><a href="/"><OffersText textKey="offersAbout" /></a><a href="/"><OffersText textKey="navHow" /></a></div>
         </footer>
         <div className={styles.copyright}>© 2026 troCASH · Algarve, Portugal</div>
-      </main>
+      </main></OffersLanguage>
     );
   }
 
@@ -96,23 +97,23 @@ export default async function OffersPage(props) {
     if (error) throw error;
 
     return (
-      <main className={styles.page}>
+      <OffersLanguage><main className={styles.page}>
         <header className={styles.header}>
           <a className={styles.brandLink} href="/">
             <Logo />
           </a>
           <OffersNav />
           <div className={styles.headerActions}>
-            <a className={styles.currentLink} href="/offers">Ofertas</a>
+            <a className={styles.currentLink} href="/offers"><OffersText textKey="offersHeading" /></a>
             <PublishButton />
           </div>
         </header>
 
         <section className={styles.content}>
           <div>
-            <h1 className={styles.heading}>{owner ? "Ofertas publicadas" : "Ofertas"}</h1>
+            <h1 className={styles.heading}><OffersText textKey={owner ? "accountOffersLabel" : "offersHeading"} /></h1>
 
-            {offers.length === 0 ? (<p>Não há ofertas a mostrar.</p>) : 
+            {offers.length === 0 ? (<p><OffersText textKey="offersEmpty" /></p>) :
             (
               <ul className={styles.list}>
                 {offers.map(o => {
@@ -126,7 +127,7 @@ export default async function OffersPage(props) {
                       <div className={styles.image} style={{ backgroundImage: `url(${img})` }} />
                       <div className={styles.offerDetails}>
                         <a className={styles.offerTitle} href={`/offers/${o.id}`}>
-                          <strong>{o.title || `Oferta ${o.id}`}</strong>
+                          <strong>{o.title || <><OffersText textKey="offersItem" /> {o.id}</>}</strong>
                         </a>
                         <div className={styles.meta}>{o.area} · {o.wish}</div>
                         <div>
@@ -144,21 +145,21 @@ export default async function OffersPage(props) {
         <footer className={styles.footer}>
           <div>
             <Logo compact />
-            <p>Troca de coisas e serviços no Algarve.</p>
-            <small>Comunidade · Confiança · Liberdade</small>
+            <p><OffersText textKey="offersFooterDescription" /></p>
+            <small><OffersText textKey="offersFooterValues" /></small>
           </div>
-          <div><b>Ajuda</b><a href="/">Sobre</a><a href="/">Como funciona</a></div>
+          <div><b><OffersText textKey="offersHelp" /></b><a href="/"><OffersText textKey="offersAbout" /></a><a href="/"><OffersText textKey="navHow" /></a></div>
         </footer>
         <div className={styles.copyright}>© 2026 troCASH · Algarve, Portugal</div>
-      </main>
+      </main></OffersLanguage>
     );
   } catch (err) {
     console.error("Offers fetch error", err);
     return (
-      <main className="site-shell tc-page" style={{ padding: 20 }}>
-        <h1>Ofertas</h1>
-        <p>Erro ao carregar ofertas. Verifique os logs do servidor.</p>
-      </main>
+      <OffersLanguage><main className="site-shell tc-page" style={{ padding: 20 }}>
+        <h1><OffersText textKey="offersHeading" /></h1>
+        <p><OffersText textKey="offersLoadError" /></p>
+      </main></OffersLanguage>
     );
   }
 }
