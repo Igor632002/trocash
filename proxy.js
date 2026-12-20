@@ -45,7 +45,7 @@ export function proxy(req) {
   const hasSegmentLocale = /^\/[^/]+\/(pt|en|uk)(\/|$)/.test(pathname)
 
   // Routes that exist without a locale prefix and must not be rewritten
-  const noRewrite = ['/auth', '/api', '/exchange', '/offers', '/profile', '/chat', '/chat-test']
+  const noRewrite = ['/auth', '/api', '/dashboard', '/exchange', '/offers', '/profile', '/chat', '/chat-test']
   if (noRewrite.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
     return NextResponse.next({ request: { headers: requestHeaders } })
   }
