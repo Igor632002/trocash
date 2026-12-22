@@ -34,7 +34,7 @@ type SupportProjectProps = {
   copy: SupportProjectCopy;
 };
 
-const MB_WAY_NUMBER = "931950828";
+const MB_WAY_NUMBER = "930914567";
 
 export function SupportProject({ copy }: SupportProjectProps) {
   const [isOpen, setIsOpen] = useState(false);
