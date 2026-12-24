@@ -150,13 +150,9 @@ export default function AccountModal({
             <div>{copy?.accountExchangesLabel || "Trocas concluídas"}</div>
           </div>
         </div>
-        <button className="nav-btn gold-btn" style={{ width: "100%", marginTop: 18 }} onClick={() => { setAccountOpen(false); setWishlistReturnTo?.("account"); setWishlistOpen(true); setHeroActive(null); }}>
-          {copy?.accountOpenWishlist || "Abrir Desejos →"}
-        </button>
-
         <button
-          className="nav-btn ghost-btn"
-          style={{ width: "100%", marginTop: 10 }}
+          className="nav-btn gold-btn"
+          style={{ width: "100%", marginTop: 18 }}
           onClick={() => {
             setAccountOpen(false);
             setHeroActive(null);
@@ -165,6 +161,10 @@ export default function AccountModal({
           }}
         >
           {copy?.accountDashboardLabel || "Abrir painel →"}
+        </button>
+
+        <button className="nav-btn ghost-btn" style={{ width: "100%", marginTop: 10 }} onClick={() => { setAccountOpen(false); setWishlistReturnTo?.("account"); setWishlistOpen(true); setHeroActive(null); }}>
+          {copy?.accountOpenWishlist || "Abrir Desejos →"}
         </button>
 
         <button

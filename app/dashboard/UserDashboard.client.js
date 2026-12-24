@@ -229,7 +229,7 @@ export default function UserDashboard() {
           <nav className={styles.menu}>
             <Link href="/offers/new">{copy.publishSwap}</Link>
             <Link href="/chat">{copy.messages}</Link>
-            <Link href="/profile">{copy.settings}</Link>
+            <Link href="/profile/settings">{copy.settings}</Link>
           </nav>
         )}
       </header>
@@ -241,7 +241,7 @@ export default function UserDashboard() {
             <h1>{copy.welcome}, {displayName}!</h1>
             <p>{copy.subtitle}</p>
           </div>
-          <Link href="/profile" className={styles.settingsButton}>
+          <Link href="/profile/settings" className={styles.settingsButton}>
             <Icon name="shield" size={18} />
             <span>{copy.settings}</span>
           </Link>
