@@ -4,6 +4,10 @@ import { createPortal } from "react-dom"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import styles from "./offers.module.css"
 import { useOffersCopy } from "./OffersLanguage.client"
+import { LANGUAGES } from "@/lib/uiResources"
+import { useAuth } from "@/lib/hooks/useAuth"
+import WishlistModal from "@/app/components/home/WishlistModal"
+import NewWishModal from "@/app/components/home/NewWishModal"
 
 export default function OffersNav() {
     const copy = useOffersCopy()
@@ -12,6 +16,9 @@ export default function OffersNav() {
     const searchParams = useSearchParams()
     const [isSmall, setIsSmall] = React.useState(false)
     const [mounted, setMounted] = React.useState(false)
+    const [wishlistOpen, setWishlistOpen] = React.useState(false)
+    const [newWishOpen, setNewWishOpen] = React.useState(false)
+    const { user, loading: authLoading } = useAuth()
 
     const currentUrl = React.useMemo(() => {
         const search = searchParams?.toString()
@@ -36,9 +43,16 @@ export default function OffersNav() {
 
     const navButtons = (
         <>
-            <button onClick={() => router.push("/#explore")}>{copy.offersExplore}</button>
+            <button onClick={() => {
+                const storedLanguage = window.localStorage.getItem("trocash-language")
+                const lang = LANGUAGES.find(({ code }) => code === storedLanguage)?.code ?? "pt"
+                router.push(`/exchange/${lang}`)
+            }}>{copy.offersExplore}</button>
             <button onClick={() => router.push(`/profile?returnTo=${encodeURIComponent(currentUrl)}`)}>{copy.accountModalTitle}</button>
-            <button onClick={() => router.push("/#wishlist")}>{copy.navWish}</button>
+            <button disabled={authLoading} onClick={() => {
+                if (user) setWishlistOpen(true)
+                else router.push("/auth")
+            }}>{copy.navWish}</button>
             <button onClick={() => router.push("/chat")}>{copy.navMessages}</button>
             {/* <button onClick={() => router.push("/#how")}>{copy?.navHow || "Como funciona"}</button>
             <button onClick={() => router.push("/#premium")}>{copy?.navAbout || "Sobre"}</button> */}
@@ -49,19 +63,35 @@ export default function OffersNav() {
     // trapped inside the header's containing block (the header uses backdrop-filter,
     // which makes `position: fixed` descendants pin to the header instead of the viewport).
     // The mobile navigation is styled independently because it is rendered in a portal.
-    if (isSmall) {
-        if (!mounted) return null
-        return createPortal(
-            <nav className={`${styles.navigation} ${styles.mobileNavigation}`}>
-                {navButtons}
-            </nav>,
-            document.body
-        )
-    }
-
-    return (
-        <nav className={styles.navigation}>
+    const navigation = (
+        <nav className={`${styles.navigation}${isSmall ? ` ${styles.mobileNavigation}` : ""}`}>
             {navButtons}
         </nav>
+    )
+    return (
+        <>
+            {isSmall ? mounted && createPortal(navigation, document.body) : navigation}
+            {mounted && (wishlistOpen || newWishOpen) && createPortal(
+                <div className="home-profile-modal">
+                    <WishlistModal
+                        copy={copy}
+                        user={user}
+                        wishlistOpen={wishlistOpen}
+                        setWishlistOpen={setWishlistOpen}
+                        setNewWishOpen={setNewWishOpen}
+                        setHeroActive={() => {}}
+                    />
+                    <NewWishModal
+                        copy={copy}
+                        user={user}
+                        newWishOpen={newWishOpen}
+                        setNewWishOpen={setNewWishOpen}
+                        setWishlistOpen={setWishlistOpen}
+                        setHeroActive={() => {}}
+                    />
+                </div>,
+                document.body
+            )}
+        </>
     )
 }

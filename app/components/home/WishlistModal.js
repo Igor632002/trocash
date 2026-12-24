@@ -3,20 +3,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { deleteWish, fetchActiveWishes, fetchWishesByOwner, updateWish } from "@/lib/dal/wishes";
 
-function getHttpExampleUrls(values) {
-  if (!Array.isArray(values)) return [];
-
-  return values.filter((value) => {
-    if (typeof value !== "string") return false;
-    try {
-      const protocol = new URL(value).protocol;
-      return protocol === "http:" || protocol === "https:";
-    } catch {
-      return false;
-    }
-  });
-}
-
 export default function WishlistModal({
   copy,
   user,
@@ -28,6 +14,7 @@ export default function WishlistModal({
   setNewWishOpen,
   setNewOfferOpen,
   setHeroActive,
+  onWishDeleted = undefined,
 }) {
   const [wishes, setWishes] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -148,6 +135,7 @@ export default function WishlistModal({
     try {
       await deleteWish(id, user.id);
       setWishes((current) => current.filter((wish) => wish.id !== id));
+      onWishDeleted?.(id);
       if (editingId === id) {
         setEditingId(null);
         setDraftTitle("");
@@ -194,8 +182,6 @@ export default function WishlistModal({
           <p style={{ color: "#7b8494" }}>{copy?.loadingWishes || "A carregar..."}</p>
         ) : visibleWishes.length > 0 ? visibleWishes.map((wish) => {
           const isHidden = wish.status === "hidden";
-          const exampleUrls = getHttpExampleUrls(wish.example_urls);
-
           return (
           <div className="wish-item" key={wish.id} style={{ display: "flex", gap: 12, alignItems: "flex-start", margin: "12px 0", paddingBottom: 12, borderBottom: "1px solid #e9dfcf" }}>
             {wish.image_url ? (
@@ -207,15 +193,6 @@ export default function WishlistModal({
               <div style={{ opacity: isHidden ? 0.45 : 1, filter: isHidden ? "grayscale(35%)" : "none" }}>
                 <strong>{wish.title}</strong>
                 <div className="meta">{wish.profiles?.area || wish.location || "—"} · Procurar troca{isHidden ? ` · ${copy?.wishHiddenLabel || "Oculto"}` : ""}</div>
-                {exampleUrls.length > 0 && (
-                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 6, fontSize: 12 }}>
-                    {exampleUrls.map((url, index) => (
-                      <a key={`${wish.id}-example-${index}`} href={url} target="_blank" rel="noopener noreferrer">
-                        {copy?.wishExampleLink || "Exemplo"} {index + 1}
-                      </a>
-                    ))}
-                  </div>
-                )}
                 {isHidden && (
                   <div style={{ marginTop: 4, fontSize: 12, fontWeight: 700, color: "#8b6b2b" }}>
                     {copy?.wishHiddenBadge || "Desejo oculto"}

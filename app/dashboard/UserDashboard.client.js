@@ -96,6 +96,7 @@ export default function UserDashboard() {
   const [activeTab, setActiveTab] = useState("trades");
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [newWishOpen, setNewWishOpen] = useState(false);
+  const [wishToEdit, setWishToEdit] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -121,7 +122,7 @@ export default function UserDashboard() {
         const [profileResult, offersResult, wishesResult, chatResult] = await Promise.all([
           supabase.from("profiles").select("display_name, area").eq("id", user.id).maybeSingle(),
           supabase.from("offers").select("*").eq("owner_id", user.id).order("created_at", { ascending: false }),
-          supabase.from("wishes").select("*").eq("owner_id", user.id).order("created_at", { ascending: false }),
+          supabase.from("wishes").select("*").eq("owner_id", user.id).neq("status", "deleted").order("created_at", { ascending: false }),
           fetchUserConversations(user.id),
         ]);
 
@@ -173,6 +174,16 @@ export default function UserDashboard() {
   function handleWishlistOpenChange(open) {
     setWishlistOpen(open);
     if (open) setRefreshKey((key) => key + 1);
+  }
+
+  function openWishEditor(wish) {
+    setWishToEdit(wish);
+    setNewWishOpen(true);
+  }
+
+  function openNewWish() {
+    setWishToEdit(null);
+    setNewWishOpen(true);
   }
 
   if (authLoading || !user || loadingData) {
@@ -266,7 +277,7 @@ export default function UserDashboard() {
         {loadError ? (
           <section className={styles.panel}><p>{copy.loadError}</p></section>
         ) : activeTab === "wishes" ? (
-          <WishSection wishes={wishes} copy={copy} lang={lang} onViewAll={() => setWishlistOpen(true)} />
+          <WishSection wishes={wishes} copy={copy} lang={lang} onViewAll={() => setWishlistOpen(true)} onEdit={openWishEditor} />
         ) : activeTab === "messages" ? (
           <section className={styles.panel}>
             <SectionHeading title={copy.messagesTab} onClick={() => router.push("/chat")} action={copy.viewAll} />
@@ -290,7 +301,7 @@ export default function UserDashboard() {
               action={copy.viewAll}
             />
             {visibleOffers.length ? visibleOffers.slice(0, 4).map((offer) => (
-              <Link href={`/offers/${offer.id}`} key={offer.id} className={styles.offerRow}>
+              <Link href={`/offers/${offer.id}?lang=${lang}`} key={offer.id} className={styles.offerRow}>
                 <img src={getOfferImage(offer)} alt="" />
                 <span className={styles.offerDetails}>
                   <strong>{offer.title}</strong>
@@ -306,12 +317,12 @@ export default function UserDashboard() {
           </section>
         )}
 
-        {activeTab === "trades" && <WishSection wishes={wishes} copy={copy} lang={lang} onViewAll={() => setWishlistOpen(true)} compact />}
+        {activeTab === "trades" && <WishSection wishes={wishes} copy={copy} lang={lang} onViewAll={() => setWishlistOpen(true)} onEdit={openWishEditor} compact />}
 
         <section className={styles.quick}>
           <h2><span>☆</span>{copy.quickAccess}</h2>
           <div className={styles.quickGrid}>
-            <button type="button" onClick={() => setNewWishOpen(true)}><Icon name="plus" /><span>{copy.createWish}</span></button>
+            <button type="button" onClick={openNewWish}><Icon name="plus" /><span>{copy.createWish}</span></button>
             <Link href="/offers/new"><Icon name="swaps" /><span>{copy.publishSwap}</span></Link>
             <Link href="/chat"><Icon name="message" /><span>{copy.openMessages}</span></Link>
             <Link href="/profile"><Icon name="shield" /><span>{copy.myAccount}</span></Link>
@@ -321,23 +332,28 @@ export default function UserDashboard() {
         <footer className={styles.footer}><span />troCASH — {copy.footer}<span /></footer>
       </div>
 
-      <WishlistModal
-        copy={{ ...UI_COPY[lang], ...getWishModalCopy(lang) }}
-        user={user}
-        wishlistOpen={wishlistOpen}
-        setWishlistOpen={handleWishlistOpenChange}
-        setNewWishOpen={setNewWishOpen}
-        setWishlistReturnTo={() => {}}
-        setHeroActive={() => {}}
-      />
-      <NewWishModal
-        copy={{ ...UI_COPY[lang], ...getWishModalCopy(lang) }}
-        user={user}
-        newWishOpen={newWishOpen}
-        setNewWishOpen={setNewWishOpen}
-        setWishlistOpen={handleWishlistOpenChange}
-        setHeroActive={() => {}}
-      />
+      <div className="home-profile-modal">
+        <WishlistModal
+          copy={{ ...UI_COPY[lang], ...getWishModalCopy(lang) }}
+          user={user}
+          wishlistOpen={wishlistOpen}
+          setWishlistOpen={handleWishlistOpenChange}
+          setNewWishOpen={(open) => { if (open) openNewWish(); else setNewWishOpen(false); }}
+          setWishlistReturnTo={() => {}}
+          setHeroActive={() => {}}
+          onWishDeleted={(id) => setWishes((current) => current.filter((wish) => wish.id !== id))}
+        />
+        <NewWishModal
+          copy={{ ...UI_COPY[lang], ...getWishModalCopy(lang) }}
+          user={user}
+          newWishOpen={newWishOpen}
+          setNewWishOpen={setNewWishOpen}
+          setWishlistOpen={handleWishlistOpenChange}
+          setHeroActive={() => {}}
+          wishToEdit={wishToEdit}
+          onWishSaved={(updatedWish) => setWishes((current) => current.map((wish) => wish.id === updatedWish.id ? { ...wish, ...updatedWish } : wish))}
+        />
+      </div>
     </main>
   );
 }
@@ -351,7 +367,7 @@ function SectionHeading({ title, description, action, onClick }) {
   );
 }
 
-function WishSection({ wishes, copy, lang, onViewAll, compact = false }) {
+function WishSection({ wishes, copy, lang, onViewAll, onEdit, compact = false }) {
   const visibleWishes = wishes.slice(0, compact ? 5 : 8);
   return (
     <section className={`${styles.panel} ${compact ? styles.wishPanel : ""}`}>
@@ -361,7 +377,7 @@ function WishSection({ wishes, copy, lang, onViewAll, compact = false }) {
           {visibleWishes.map((wish) => {
             const image = wish.image_url;
             return (
-              <button type="button" className={`${styles.wishCard} ${image ? styles.wishCardWithImage : ""}`} key={wish.id} onClick={onViewAll}>
+              <button type="button" className={`${styles.wishCard} ${image ? styles.wishCardWithImage : ""}`} key={wish.id} onClick={() => onEdit(wish)}>
                 {image ? <img src={image} alt={wish.title} /> : <span className={styles.wishPlaceholder}><Icon name="heart" size={28} /></span>}
                 <span>{wish.title}</span>
                 <small>{formatDate(wish.created_at, lang)}</small>
@@ -380,33 +396,33 @@ function getWishModalCopy(lang) {
       wishlistTitle: "Lista de Desejos", wishlistDescription: "Guarda aquilo que queres encontrar através de uma troca.", wishlistAddButton: "Adicionar desejo +",
       noWishesMessage: "Não há desejos ativos.", wishEditButton: "Editar", wishHideButton: "Ocultar", wishShowButton: "Mostrar", wishDeleteButton: "Eliminar",
       wishImageLabel: "Imagem de exemplo (opcional)", wishImageAddButton: "Adicionar imagem", wishImageRemoveButton: "Remover imagem",
-      wishImageInvalid: "Escolha uma imagem JPEG, PNG, WebP, GIF ou AVIF.", wishImageTooLarge: "A imagem deve ter no máximo 5 MB.", wishExampleLink: "Exemplo",
+      wishImageInvalid: "Escolha uma imagem JPEG, PNG, WebP, GIF ou AVIF.", wishImageTooLarge: "A imagem deve ter no máximo 5 MB.",
       wishEditingLabel: "A editar desejo", saveButton: "Guardar", cancelButton: "Cancelar", newWishTitle: "Criar desejo",
       newWishDescription: "Descreva o que quer encontrar através de uma troca.", wishTitleLabel: "Título do desejo", wishTitlePlaceholder: "Ex.: bicicleta, tapete, portátil...",
-      descriptionLabel: "Descrição", wishDescriptionPlaceholder: "O que procura exatamente e em que estado...", wishExamplesLabel: "Exemplos de ligações",
-      wishExamplesPlaceholder: "Um URL por linha ou separado por vírgulas", notesLabel: "Notas", wishNotesPlaceholder: "Preferências adicionais, orçamento, condições...",
+      descriptionLabel: "Descrição", wishDescriptionPlaceholder: "O que procura exatamente e em que estado...",
+      notesLabel: "Notas", wishNotesPlaceholder: "Preferências adicionais, orçamento, condições...",
       createWishButton: "Criar desejo", saving: "A guardar…", loadingWishes: "A carregar...",
     },
     en: {
       wishlistTitle: "My wishes", wishlistDescription: "Save what you want to find through a swap.", wishlistAddButton: "Add a wish +",
       noWishesMessage: "There are no active wishes.", wishEditButton: "Edit", wishHideButton: "Hide", wishShowButton: "Show", wishDeleteButton: "Delete",
       wishImageLabel: "Example image (optional)", wishImageAddButton: "Add image", wishImageRemoveButton: "Remove image",
-      wishImageInvalid: "Choose a JPEG, PNG, WebP, GIF, or AVIF image.", wishImageTooLarge: "The image must be 5 MB or smaller.", wishExampleLink: "Example",
+      wishImageInvalid: "Choose a JPEG, PNG, WebP, GIF, or AVIF image.", wishImageTooLarge: "The image must be 5 MB or smaller.",
       wishEditingLabel: "Editing wish", saveButton: "Save", cancelButton: "Cancel", newWishTitle: "Create a wish",
       newWishDescription: "Describe what you want to find through a swap.", wishTitleLabel: "Wish title", wishTitlePlaceholder: "e.g. bicycle, rug, laptop...",
-      descriptionLabel: "Description", wishDescriptionPlaceholder: "What are you looking for, and in what condition?", wishExamplesLabel: "Example links",
-      wishExamplesPlaceholder: "One URL per line or separated by commas", notesLabel: "Notes", wishNotesPlaceholder: "Additional preferences, budget, conditions...",
+      descriptionLabel: "Description", wishDescriptionPlaceholder: "What are you looking for, and in what condition?",
+      notesLabel: "Notes", wishNotesPlaceholder: "Additional preferences, budget, conditions...",
       createWishButton: "Create wish", saving: "Saving…", loadingWishes: "Loading...",
     },
     uk: {
       wishlistTitle: "Мої побажання", wishlistDescription: "Збережіть те, що хочете знайти шляхом обміну.", wishlistAddButton: "Додати побажання +",
       noWishesMessage: "Немає активних побажань.", wishEditButton: "Змінити", wishHideButton: "Приховати", wishShowButton: "Показати", wishDeleteButton: "Видалити",
       wishImageLabel: "Зображення-приклад (необов’язково)", wishImageAddButton: "Додати зображення", wishImageRemoveButton: "Видалити зображення",
-      wishImageInvalid: "Оберіть зображення JPEG, PNG, WebP, GIF або AVIF.", wishImageTooLarge: "Розмір зображення має бути не більше 5 МБ.", wishExampleLink: "Приклад",
+      wishImageInvalid: "Оберіть зображення JPEG, PNG, WebP, GIF або AVIF.", wishImageTooLarge: "Розмір зображення має бути не більше 5 МБ.",
       wishEditingLabel: "Редагування побажання", saveButton: "Зберегти", cancelButton: "Скасувати", newWishTitle: "Створити побажання",
       newWishDescription: "Опишіть, що ви хочете знайти шляхом обміну.", wishTitleLabel: "Назва побажання", wishTitlePlaceholder: "Наприклад: велосипед, килим, ноутбук...",
-      descriptionLabel: "Опис", wishDescriptionPlaceholder: "Що саме шукаєте та в якому стані?", wishExamplesLabel: "Посилання на приклади",
-      wishExamplesPlaceholder: "По одному посиланню в рядку або через кому", notesLabel: "Нотатки", wishNotesPlaceholder: "Додаткові побажання, бюджет, умови...",
+      descriptionLabel: "Опис", wishDescriptionPlaceholder: "Що саме шукаєте та в якому стані?",
+      notesLabel: "Нотатки", wishNotesPlaceholder: "Додаткові побажання, бюджет, умови...",
       createWishButton: "Створити побажання", saving: "Збереження…", loadingWishes: "Завантаження...",
     },
   };

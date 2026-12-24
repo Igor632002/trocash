@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { insertWish } from "@/lib/dal/wishes";
+import { insertWish, updateWish } from "@/lib/dal/wishes";
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
@@ -10,16 +10,8 @@ function emptyForm() {
   return {
     title: "",
     description: "",
-    exampleUrlsText: "",
     notes: "",
   };
-}
-
-function parseExampleUrls(text) {
-  return String(text || "")
-    .split(/\r?\n|,/) 
-    .map((value) => value.trim())
-    .filter(Boolean);
 }
 
 export default function NewWishModal({
@@ -29,18 +21,27 @@ export default function NewWishModal({
   setNewWishOpen,
   setWishlistOpen,
   setHeroActive,
+  wishToEdit = null,
+  onWishSaved = undefined,
 }) {
   const [form, setForm] = useState(emptyForm());
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState("");
+  const [removeImage, setRemoveImage] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    setForm(emptyForm());
+    if (!newWishOpen) return;
+    setForm(wishToEdit ? {
+      title: wishToEdit.title || "",
+      description: wishToEdit.description || "",
+      notes: wishToEdit.notes || "",
+    } : emptyForm());
     setImageFile(null);
+    setRemoveImage(false);
     setError("");
-  }, [newWishOpen]);
+  }, [newWishOpen, wishToEdit]);
 
   useEffect(() => {
     if (!imageFile) {
@@ -74,13 +75,16 @@ export default function NewWishModal({
 
     setError("");
     setImageFile(file);
+    setRemoveImage(false);
   }
 
   async function handleSubmit(event) {
     event.preventDefault();
 
     if (!user?.id) {
-      setError(copy?.wishCreateAuthRequired || "É preciso iniciar sessão para criar um desejo.");
+      setError(wishToEdit
+        ? (copy?.wishEditAuthRequired || "É preciso iniciar sessão para editar desejos.")
+        : (copy?.wishCreateAuthRequired || "É preciso iniciar sessão para criar um desejo."));
       return;
     }
 
@@ -93,23 +97,25 @@ export default function NewWishModal({
     setError("");
 
     try {
-      await insertWish(
-        {
-          title: form.title.trim(),
-          description: form.description.trim() || null,
-          example_urls: parseExampleUrls(form.exampleUrlsText),
-          notes: form.notes.trim() || null,
-          imageFile,
-        },
-        user.id
-      );
-
+      const payload = {
+        title: form.title.trim(),
+        description: form.description.trim() || null,
+        notes: form.notes.trim() || null,
+        imageFile,
+      };
+      if (wishToEdit) {
+        if (removeImage) payload.image_url = null;
+        const updatedWish = await updateWish(wishToEdit.id, payload, user.id);
+        onWishSaved?.(updatedWish);
+      } else {
+        await insertWish(payload, user.id);
+      }
       setNewWishOpen(false);
-      setWishlistOpen(true);
+      if (!wishToEdit) setWishlistOpen(true);
       setHeroActive(null);
     } catch (err) {
-      console.error("Failed to create wish", err);
-      setError(err?.message || copy?.wishCreateFailed || "Não foi possível criar o desejo.");
+      console.error(wishToEdit ? "Failed to update wish" : "Failed to create wish", err);
+      setError(err?.message || (wishToEdit ? copy?.wishEditFailed : copy?.wishCreateFailed) || "Não foi possível guardar o desejo.");
     } finally {
       setLoading(false);
     }
@@ -119,9 +125,9 @@ export default function NewWishModal({
     <div className="panel modal-backdrop" onClick={() => { setNewWishOpen(false); setHeroActive(null); }}>
       <aside className="drawer modal" onClick={(event) => event.stopPropagation()}>
         <div className="drawer-head">
-          <h2>{copy?.newWishTitle || "Criar desejo"}</h2>
+          <h2>{wishToEdit ? (copy?.wishEditingLabel || "A editar desejo") : (copy?.newWishTitle || "Criar desejo")}</h2>
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-            <button className="close modal-close" onClick={() => { setNewWishOpen(false); setWishlistOpen(true); setHeroActive(null); }}>
+            <button className="close modal-close" onClick={() => { setNewWishOpen(false); if (!wishToEdit) setWishlistOpen(true); setHeroActive(null); }}>
               ←
             </button>
             <button className="close modal-close" onClick={() => { setNewWishOpen(false); setHeroActive(null); }}>
@@ -174,28 +180,18 @@ export default function NewWishModal({
             <label htmlFor="wish-image" className="gold-btn" style={{ display: "inline-block", cursor: "pointer", padding: "6px 12px" }}>
               {copy?.wishImageAddButton || "Adicionar imagem"}
             </label>
-            {imagePreview && (
+            {(imagePreview || (!removeImage && wishToEdit?.image_url)) && (
               <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10 }}>
                 <img
-                  src={imagePreview}
+                  src={imagePreview || wishToEdit.image_url}
                   alt={form.title || copy?.wishImageLabel || "Imagem de exemplo"}
                   style={{ width: 88, height: 72, borderRadius: 8, objectFit: "cover" }}
                 />
-                <button type="button" className="ghost-btn" onClick={() => setImageFile(null)}>
+                <button type="button" className="ghost-btn" onClick={() => { setImageFile(null); setRemoveImage(true); }}>
                   {copy?.wishImageRemoveButton || "Remover imagem"}
                 </button>
               </div>
             )}
-          </div>
-
-          <div className="field">
-            <label style={{ display: "block", marginBottom: 6 }}>{copy?.wishExamplesLabel || "Exemplos de ligações"}</label>
-            <textarea
-              style={{ width: "100%" }}
-              value={form.exampleUrlsText}
-              onChange={(event) => setForm((current) => ({ ...current, exampleUrlsText: event.target.value }))}
-              placeholder={copy?.wishExamplesPlaceholder || "Um URL por linha ou separado por vírgulas"}
-            />
           </div>
 
           <div className="field">
@@ -209,7 +205,7 @@ export default function NewWishModal({
           </div>
 
           <button className="gold-btn large" style={{ width: "100%", marginTop: 8 }} disabled={loading}>
-            {loading ? (copy?.saving || "A guardar…") : (copy?.createWishButton || "Criar desejo")}
+            {loading ? (copy?.saving || "A guardar…") : wishToEdit ? (copy?.saveButton || "Guardar") : (copy?.createWishButton || "Criar desejo")}
           </button>
         </form>
       </aside>

@@ -5,6 +5,8 @@ import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import AccountModal from "@/app/components/home/AccountModal";
+import WishlistModal from "@/app/components/home/WishlistModal";
+import NewWishModal from "@/app/components/home/NewWishModal";
 import { fetchActiveOffers } from "@/lib/dal/offers";
 import { useAuth } from "@/lib/hooks/useAuth";
 import type { LangCode } from "@/lib/uiResources";
@@ -49,6 +51,9 @@ export function HomeProfileModal({ copy, lang, user, accountOpen, setAccountOpen
   const [portalReady, setPortalReady] = useState(false);
   const [offers, setOffers] = useState<Array<{ owner_id?: string }> | null>(null);
   const [offersError, setOffersError] = useState("");
+  const [wishlistOpen, setWishlistOpen] = useState(false);
+  const [wishlistReturnTo, setWishlistReturnTo] = useState<string | null>(null);
+  const [newWishOpen, setNewWishOpen] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -73,21 +78,42 @@ export function HomeProfileModal({ copy, lang, user, accountOpen, setAccountOpen
     return () => { active = false; };
   }, [accountOpen, user, lang]);
 
-  if (!accountOpen || !portalReady) return null;
+  if (!portalReady || (!accountOpen && !wishlistOpen && !newWishOpen)) return null;
 
   return createPortal(
     <div className="home-profile-modal">
-      <AccountModal
+      {accountOpen && (
+        <AccountModal
+          copy={copy}
+          user={user}
+          offers={user ? offers : []}
+          offersError={offersError}
+          router={router}
+          accountOpen={accountOpen}
+          setAccountOpen={setAccountOpen}
+          setWishlistOpen={setWishlistOpen}
+          setWishlistReturnTo={setWishlistReturnTo}
+          setHeroActive={() => {}}
+        />
+      )}
+      <WishlistModal
         copy={copy}
         user={user}
-        offers={user ? offers : []}
-        offersError={offersError}
-        router={router}
-        accountOpen={accountOpen}
+        wishlistOpen={wishlistOpen}
+        setWishlistOpen={setWishlistOpen}
         setAccountOpen={setAccountOpen}
-        setWishlistOpen={(open) => {
-          if (open) router.push(`/exchange/${lang}`);
-        }}
+        wishlistReturnTo={wishlistReturnTo}
+        setWishlistReturnTo={setWishlistReturnTo}
+        setNewWishOpen={setNewWishOpen}
+        setNewOfferOpen={() => {}}
+        setHeroActive={() => {}}
+      />
+      <NewWishModal
+        copy={copy}
+        user={user}
+        newWishOpen={newWishOpen}
+        setNewWishOpen={setNewWishOpen}
+        setWishlistOpen={setWishlistOpen}
         setHeroActive={() => {}}
       />
     </div>,

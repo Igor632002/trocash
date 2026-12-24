@@ -226,7 +226,9 @@ button, input { font: inherit; }
   font-size: 24px;
 }
 
-.home-profile-modal .nav-btn {
+.home-profile-modal .nav-btn,
+.home-profile-modal .ghost-btn,
+.home-profile-modal .gold-btn {
   min-height: 42px;
   padding: 10px 16px;
   border: 1px solid #d6a443;
@@ -239,6 +241,25 @@ button, input { font: inherit; }
 .home-profile-modal .gold-btn {
   background: linear-gradient(120deg, #e1b54c, #f1d27b);
   font-weight: 700;
+}
+
+.home-profile-modal .wish-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 14px;
+  background: #fff0d2;
+  font-size: 22px;
+}
+
+.home-profile-modal .drawer input,
+.home-profile-modal .drawer textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #e8e4d9;
+  border-radius: 8px;
 }
 
 .gold-button { cursor: pointer; }
