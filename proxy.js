@@ -60,6 +60,6 @@ export function proxy(req) {
 }
 
 export const config = {
-  // Match all requests except Next.js internals, static files, and Google verification.
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|googleca1809db1811d246\\.html$).*)'],
+  // Match all requests except Next.js internals, static files, and root metadata files.
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|robots\\.txt$|sitemap\\.xml$|googleca1809db1811d246\\.html$).*)'],
 }
