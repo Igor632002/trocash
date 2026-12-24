@@ -190,6 +190,7 @@ export default function ExchangePage({ initialLang = "pt" }) {
       handleSearch={handleSearch}
       visibleListings={visibleListings}
       isTopList={isTopList}
+      searchFilters={searchFilters}
 
       addPhotos={addPhotos}
       photos={photos}

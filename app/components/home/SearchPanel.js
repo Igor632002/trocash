@@ -16,25 +16,6 @@ export default function SearchPanel({
   handleSearch,
   visibleListings = [],
 }) {
-  const selectedCategoryLabel = (() => {
-    if (!category || category === "" || category === "Todas") return copy?.offersListHeading || "Lista de ofertas";
-    const cat = categoriesList.find(c => String(c.id) === String(category));
-    const name = cat ? (copy?.categories?.[cat.name] || cat.name) : category;
-    return ` ${name} `;
-  })();
-
-  const selectedLocationLabel = (() => {
-    if (!locationId || locationId === "" || locationId === "Todas") return copy?.allLocations || "de todas as localidades";
-    const loc = locationsList.find(l => String(l.id) === String(locationId));
-    const name = loc ? loc.name : locationId;
-    return ` - ${name} `;
-  })();
-
-  const wantPart = want && String(want).trim() ? ` ${String(want).trim()}` : "";
-  const searchSummary = `${copy?.offersListHeading || "Lista de ofertas"}: ${selectedCategoryLabel} ${selectedLocationLabel}${wantPart}`;
-
-
-
   return (
     <section id="explore" style={{ marginLeft: "5px", padding: "10px" }} className="search-panel">
       <div className="search-heading">
@@ -73,15 +54,11 @@ export default function SearchPanel({
           </button>
         </div>
 
-        {searchOpen && (
+        {searchOpen && visibleListings.length === 0 && (
           <div style={{ gridColumn: "1 / -1", marginTop: 5, marginBottom: 5 }}>
-            {visibleListings && visibleListings.length === 0 ? (
-              <div style={{ padding: 14, borderRadius: 14, background: "#fff8e9", color: "#765824", textAlign: 'center' }}>
-                {copy?.noResults || "No results found"}
-              </div>
-            ) : (
-              <div style={{ padding: 14, borderRadius: 14, background: "#fff8e9", color: "#765824", textAlign: 'center' }}>{searchSummary}</div>
-            )}
+            <div style={{ padding: 14, borderRadius: 14, background: "#fff8e9", color: "#765824", textAlign: 'center' }}>
+              {copy?.noResults || "No results found"}
+            </div>
           </div>
         )}
       </div>

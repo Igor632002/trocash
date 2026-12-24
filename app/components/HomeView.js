@@ -42,6 +42,7 @@ export default function HomeView(props) {
     handleSearch,
     visibleListings,
     isTopList,
+    searchFilters = {},
     //visibleListings = [],
 
     addPhotos,
@@ -113,6 +114,12 @@ export default function HomeView(props) {
 
       <FeaturedListings
         copy={copy}
+        lang={lang}
+        category={searchFilters.category}
+        locationId={searchFilters.locationId}
+        want={searchFilters.want}
+        categoriesList={categoriesList}
+        locationsList={locationsList}
         visibleListings={visibleListings}
         isTopList={isTopList}
         setCategory={setCategory}
