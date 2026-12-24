@@ -27,7 +27,7 @@ type Category = {
 
 type CategoryCardProps = {
   category: Category;
-  categoryId: string;
+  categorySlug: string;
   buttonLabel: string;
   lang?: string;
 };
@@ -52,11 +52,11 @@ const iconMap = {
   others: ShirtIcon,
 };
 
-export function CategoryCard({ category, categoryId, buttonLabel, lang = "pt" }: CategoryCardProps) {
+export function CategoryCard({ category, categorySlug, buttonLabel, lang = "pt" }: CategoryCardProps) {
   const Icon = iconMap[category.kind];
 
   return (
-    <Link href={`/exchange/${lang}?categoryId=${encodeURIComponent(categoryId)}`}
+    <Link href={`/exchange/${lang}/${encodeURIComponent(categorySlug)}`}
       className="category-card"
       style={{ backgroundImage: `url(${category.image})` }}>
 

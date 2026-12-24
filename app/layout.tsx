@@ -7,7 +7,7 @@ import { getLocalizedMetadata, SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Troca de coisas e serviços no Algarve – Faro, Lagos, Portimão",
+  title: "Trocas no Algarve: objetos e serviços | troCASH",
   description:
     "Descubra oportunidades de troca de objetos e serviços em Faro, Lagos, Portimão e outras cidades do Algarve. Conecte-se com a comunidade local e troque sem dinheiro.",
   ...getLocalizedMetadata("/", "pt"),

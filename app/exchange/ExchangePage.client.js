@@ -11,7 +11,7 @@ import { useOffers } from "@/lib/hooks/useOffers";
 import { useCategories } from "@/lib/hooks/useCategories";
 import { useLocations } from "@/lib/hooks/useLocations";
 
-export default function ExchangePage({ initialLang = "pt" }) {
+export default function ExchangePage({ initialLang = "pt", initialCategorySlug }) {
   const [lang, setLang] = useState(initialLang);
   const [languageOpen, setLanguageOpen] = useState(false);
   const [placeholder] = useState("");
@@ -86,14 +86,16 @@ export default function ExchangePage({ initialLang = "pt" }) {
     setIsTopList(false);
   }, [offers, setVisibleListings, setIsTopList]);
 
-  // Apply the database category ID passed by the home page category cards.
+  // Apply the category slug from the route, or a category ID from legacy URLs.
   useEffect(() => {
     if (categoriesList.length === 0) return;
     const categoryId = new URLSearchParams(window.location.search).get("categoryId");
-    if (!categoryId) return;
-    const match = categoriesList.find((c) => String(c.id) === categoryId);
+    if (!initialCategorySlug && !categoryId) return;
+    const match = initialCategorySlug
+      ? categoriesList.find((c) => c.slug === initialCategorySlug)
+      : categoriesList.find((c) => String(c.id) === categoryId);
     if (!match) {
-      console.warn("No active database category found for category ID", categoryId);
+      console.warn("No active database category found for", initialCategorySlug || categoryId);
       return;
     }
     const id = String(match.id);
@@ -101,7 +103,7 @@ export default function ExchangePage({ initialLang = "pt" }) {
     setSearchFilters((prev) => ({ ...prev, category: id }));
     setVisibleListings(getVisibleListings({ offers, category: id, locationId: "Todas" }));
     setIsTopList(false);
-  }, [offers, categoriesList, setVisibleListings, setIsTopList]);
+  }, [initialCategorySlug, offers, categoriesList, setVisibleListings, setIsTopList]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -110,9 +112,15 @@ export default function ExchangePage({ initialLang = "pt" }) {
 
     const requestedCategoryId = params.get("categoryId");
     let categoryFilter = "Todas";
-    if (requestedCategoryId) {
+    if (initialCategorySlug || requestedCategoryId) {
       if (categoriesList.length === 0) return;
-      const match = categoriesList.find((item) => String(item.id) === requestedCategoryId);
+      const match = initialCategorySlug
+        ? categoriesList.find((item) => item.slug === initialCategorySlug)
+        : categoriesList.find((item) => String(item.id) === requestedCategoryId);
+      if (!match && initialCategorySlug) {
+        console.warn("No active database category found for category slug", initialCategorySlug);
+        return;
+      }
       if (match) categoryFilter = String(match.id);
     }
 
@@ -134,11 +142,12 @@ export default function ExchangePage({ initialLang = "pt" }) {
       locationId: "Todas",
     }));
     setIsTopList(false);
-  }, [offers, categoriesList, setVisibleListings, setIsTopList]);
+  }, [initialCategorySlug, offers, categoriesList, setVisibleListings, setIsTopList]);
 
   const changeLang = (code) => {
     setLang(code);
-    window.history.replaceState(null, "", `/exchange/${code}${window.location.search}`);
+    const categoryPath = initialCategorySlug ? `/${encodeURIComponent(initialCategorySlug)}` : "";
+    window.history.replaceState(null, "", `/exchange/${code}${categoryPath}${window.location.search}`);
   };
 
   const handleSearch = (overrides = {}) => {

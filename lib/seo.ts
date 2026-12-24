@@ -15,6 +15,15 @@ export function getLocalizedUrls(path: string): Record<SiteLocale, string> {
   };
 }
 
+export function getLocalizedExchangeCategoryUrls(categorySlug: string): Record<SiteLocale, string> {
+  const slug = encodeURIComponent(categorySlug);
+  return {
+    pt: `${SITE_URL}/exchange/pt/${slug}`,
+    en: `${SITE_URL}/exchange/en/${slug}`,
+    uk: `${SITE_URL}/exchange/uk/${slug}`,
+  };
+}
+
 export function getLocalizedMetadata(
   path: string,
   locale: string,

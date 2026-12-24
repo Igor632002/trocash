@@ -17,13 +17,13 @@ type CategoryNavLabels = {
 
 type CategoryNavProps = {
   labels: CategoryNavLabels;
-  categoryIds: Partial<Record<"personal" | "realestate" | "car" | "collectibles", string>>;
+  categorySlugs: Partial<Record<"personal" | "realestate" | "car" | "collectibles", string>>;
   lang?: LangCode;
 };
 
 type CategoryKey = "all" | "personal" | "realestate" | "car" | "collectibles";
 
-export function CategoryNav({ labels, categoryIds, lang = "pt" }: CategoryNavProps) {
+export function CategoryNav({ labels, categorySlugs, lang = "pt" }: CategoryNavProps) {
   const [active, setActive] = useState("all");
   const items: Array<{ label: string; key: CategoryKey; Icon: typeof GridIcon }> = [
     { label: labels.all, key: "all", Icon: GridIcon },
@@ -33,7 +33,7 @@ export function CategoryNav({ labels, categoryIds, lang = "pt" }: CategoryNavPro
     { label: labels.collectibles, key: "collectibles", Icon: DiamondIcon },
   ];
   const visibleItems = items.flatMap((item) => {
-    if (item.key !== "all" && !categoryIds[item.key]) return [];
+    if (item.key !== "all" && !categorySlugs[item.key]) return [];
     return [item];
   });
 
@@ -45,7 +45,7 @@ export function CategoryNav({ labels, categoryIds, lang = "pt" }: CategoryNavPro
             key={key}
             href={key === "all"
               ? `/exchange/${lang}?view=all`
-              : `/exchange/${lang}?categoryId=${encodeURIComponent(categoryIds[key] ?? "")}`}
+              : `/exchange/${lang}/${encodeURIComponent(categorySlugs[key] ?? "")}`}
             className={`catalog-tab ${active === key ? "catalog-tab--active" : ""}`}
             onClick={() => setActive(key)}
             aria-pressed={active === key}>

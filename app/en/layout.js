@@ -1,7 +1,7 @@
 import { getLocalizedMetadata } from "@/lib/seo";
 
 export const metadata = {
-  title: 'Exchange items and services in Algarve – Faro, Lagos, Portimão, Albufeira, Tavira, Olhão, Loulé, Silves and Vila Real de Santo António',
+  title: 'Swap items and services in the Algarve | troCASH',
   description: 'Find items and services to exchange in Faro, Lagos, Portimão and other Algarve towns. Connect with the local community and exchange without money.',
   keywords: ['swap','exchange','Algarve','community','troCASH','local trade'],
   ...getLocalizedMetadata("/", "en"),

@@ -6,9 +6,12 @@ import { copy as UI_COPY } from "@/lib/uiResources";
 
 export default function OfferDetails({ offer, requestedLanguage }) {
     const categoryId = offer.category?.id ?? offer.category_id;
+    const categorySlug = offer.category?.slug;
     const language = ["pt", "en", "uk"].includes(requestedLanguage) ? requestedLanguage : "pt";
     const ui = UI_COPY[language] || UI_COPY.pt;
-    const returnToExchange = categoryId
+    const returnToExchange = categorySlug
+        ? `/exchange/${language}/${encodeURIComponent(categorySlug)}`
+        : categoryId
         ? `/exchange/${language}?categoryId=${encodeURIComponent(categoryId)}`
         : `/exchange/${language}`;
     const categoryName = offer.category?.name;
