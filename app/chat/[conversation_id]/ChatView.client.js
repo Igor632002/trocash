@@ -9,6 +9,7 @@ export default function ChatView({ conversationId, language }) {
     const [messages, setMessages] = useState([]);
     const [text, setText] = useState("");
     const [user, setUser] = useState(null);
+    const [otherUserName, setOtherUserName] = useState(null);
     const [loading, setLoading] = useState(true);
     const [sending, setSending] = useState(false);
     const [error, setError] = useState("");
@@ -104,6 +105,7 @@ export default function ChatView({ conversationId, language }) {
     async function loadChat() {
         setLoading(true);
         setError("");
+        setOtherUserName(null);
 
         try {
             // 1. Поточний користувач
@@ -123,6 +125,27 @@ export default function ChatView({ conversationId, language }) {
 
             setUser(currentUser);
 
+            const { data: conversation, error: conversationError } = await supabase
+                .from("conversations")
+                .select(`
+                    user1_id,
+                    user2_id,
+                    user1:profiles!conversations_user1_id_fkey (display_name),
+                    user2:profiles!conversations_user2_id_fkey (display_name)
+                `)
+                .eq("conversation_id", conversationId)
+                .or(`user1_id.eq.${currentUser.id},user2_id.eq.${currentUser.id}`)
+                .maybeSingle();
+
+            if (conversationError || !conversation) {
+                console.error("Chat participant loading error:", conversationError || "Conversation not found");
+                setError("failedToLoadChatParticipant");
+            } else {
+                const otherUser = conversation.user1_id === currentUser.id
+                    ? conversation.user2
+                    : conversation.user1;
+                setOtherUserName(otherUser?.display_name?.trim() || "");
+            }
 
             // 2. Завантажуємо повідомлення
             const { data, error: messagesError } = await supabase
@@ -261,9 +284,16 @@ export default function ChatView({ conversationId, language }) {
                     gap: "12px"
                 }}
             >
-                <p style={{ margin: 0 }}>
-                    {ui.conversationLabel}: {conversationId}
-                </p>
+                <div>
+                    <p style={{ margin: 0 }}>
+                        {ui.conversationLabel}: {conversationId}
+                    </p>
+                    {otherUserName !== null && (
+                        <p style={{ margin: "6px 0 0" }}>
+                            {ui.chatParticipantLabel}: {otherUserName || ui.anonymousLabel}
+                        </p>
+                    )}
+                </div>
                 <PageControls style={{ marginBottom: 0, width: "auto" }} />
             </div>
 
@@ -302,8 +332,8 @@ export default function ChatView({ conversationId, language }) {
                                         borderRadius: "10px",
                                         color: "#111936",
                                         background: mine
-                                            ? "#e8f0ff"
-                                            : "#f1f1f1"
+                                            ? "#ffe0a3"
+                                            : "#d9eaff"
                                     }}
                                 >
                                     {item.message}
@@ -324,6 +354,7 @@ export default function ChatView({ conversationId, language }) {
                     {{
                         chatSignInRequired: ui.chatSignInRequired,
                         failedToLoadChat: ui.failedToLoadChat,
+                        failedToLoadChatParticipant: ui.failedToLoadChatParticipant,
                         failedToSendMessage: ui.failedToSendMessage
                     }[error] || error}
                 </div>

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { fetchUserConversations } from "@/lib/dal/chat";
+import styles from "./ChatList.module.css";
 
 export default function ChatList() {
     const router = useRouter();
@@ -92,8 +93,8 @@ export default function ChatList() {
 
     if (loading) {
         return (
-            <main className="chat-list-page">
-                <h1 className="chat-list-title">
+            <main className={styles.page}>
+                <h1 className={styles.title}>
                     Mensagens
                 </h1>
 
@@ -103,15 +104,15 @@ export default function ChatList() {
     }
 
     return (
-        <main className="chat-list-page">
+        <main className={styles.page}>
 
-            <h1 className="chat-list-title">
+            <h1 className={styles.title}>
                 Mensagens
             </h1>
 
             {error && (
                 <div
-                    className="chat-list-empty"
+                    className={styles.empty}
                     style={{ color: "red" }}
                 >
                     {error}
@@ -120,13 +121,13 @@ export default function ChatList() {
 
             {!error &&
                 conversations.length === 0 && (
-                    <div className="chat-list-empty">
+                    <div className={styles.empty}>
                         Você ainda não tem conversas.
                     </div>
                 )}
 
             {conversations.length > 0 && (
-                <div className="chat-list">
+                <div className={styles.list}>
 
                     {conversations.map(
                         (conversation) => {
@@ -151,7 +152,7 @@ export default function ChatList() {
                                         conversation.conversation_id
                                     }
                                     type="button"
-                                    className="chat-list-item"
+                                    className={styles.item}
                                     onClick={() =>
                                         openConversation(
                                             conversation.conversation_id
@@ -162,14 +163,14 @@ export default function ChatList() {
                                     <img
                                         src={image}
                                         alt=""
-                                        className="chat-list-image"
+                                        className={styles.image}
                                     />
 
-                                    <div className="chat-list-content">
+                                    <div className={styles.content}>
 
-                                        <div className="chat-list-top">
+                                        <div className={styles.top}>
 
-                                            <span className="chat-list-offer">
+                                            <span className={styles.offer}>
                                                 {conversation
                                                     .offers
                                                     ?.title ||
@@ -177,7 +178,7 @@ export default function ChatList() {
                                             </span>
 
                                             {lastMessage && (
-                                                <span className="chat-list-time">
+                                                <span className={styles.time}>
                                                     {formatMessageDate(
                                                         lastMessage.created_at
                                                     )}
@@ -186,20 +187,20 @@ export default function ChatList() {
 
                                         </div>
 
-                                        <div className="chat-list-user">
+                                        <div className={styles.user}>
                                             {otherUser
                                                 ?.display_name ||
                                                 "Utilizador"}
                                         </div>
 
                                         {lastMessage ? (
-                                            <div className="chat-list-message">
+                                            <div className={styles.message}>
                                                 {
                                                     lastMessage.message
                                                 }
                                             </div>
                                         ) : (
-                                            <div className="chat-list-message">
+                                            <div className={styles.message}>
                                                 Ainda não há
                                                 mensagens.
                                             </div>
@@ -209,7 +210,7 @@ export default function ChatList() {
 
                                     {conversation.unreadCount >
                                         0 && (
-                                            <span className="chat-list-unread">
+                                            <span className={styles.unread}>
                                                 {
                                                     conversation.unreadCount
                                                 }
