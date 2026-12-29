@@ -4,30 +4,31 @@ import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import HomeView from "../components/HomeView";
 import { copy as uiCopy, LANGUAGES } from "@/lib/uiResources";
-import { getVisibleListings } from "@/lib/uiHelpers";
+import { getInitialExchangeView, getVisibleListings } from "@/lib/uiHelpers";
 import { useAuth } from "@/lib/hooks/useAuth";
-import { fetchTopOffers } from "@/lib/dal/offers";
 import { useOffers } from "@/lib/hooks/useOffers";
 import { useCategories } from "@/lib/hooks/useCategories";
 import { useLocations } from "@/lib/hooks/useLocations";
 
-export default function ExchangePage({ initialLang = "pt", initialCategorySlug }) {
+export default function ExchangePage({ initialLang = "pt", initialCategorySlug, initialData }) {
+  const [initialView] = useState(() => getInitialExchangeView({
+    offers: initialData.offers,
+    topOffers: initialData.topOffers,
+    categories: initialData.categories,
+    categorySlug: initialCategorySlug,
+    searchParams: initialData.searchParams,
+  }));
   const [lang, setLang] = useState(initialLang);
   const [languageOpen, setLanguageOpen] = useState(false);
   const [placeholder] = useState("");
-  const [category, setCategory] = useState("");
+  const [category, setCategory] = useState(initialView.category);
   //const [category, setCategory] = useState("");
   const [have, setHave] = useState("");
-  const [want, setWant] = useState("");
+  const [want, setWant] = useState(initialView.want);
   const [locationId, setLocationId] = useState("");
   // Фактично застосовані фільтри
 
-  const [searchFilters, setSearchFilters] = useState({
-    category: "Todas",
-    have: "",
-    want: "",
-    locationId: "Todas",
-  });
+  const [searchFilters, setSearchFilters] = useState(initialView.searchFilters);
 
   const [searchTab, setSearchTab] = useState("Procuro");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -57,9 +58,14 @@ export default function ExchangePage({ initialLang = "pt", initialCategorySlug }
     setForm,
     addOffer,
     proposeExchange,
-  } = useOffers({ user, copy, category, onPublished: () => setNewOfferOpen(false) });
-  const { categoriesList } = useCategories();
-  const { locationsList } = useLocations();
+  } = useOffers({
+    user, copy, category, onPublished: () => setNewOfferOpen(false),
+    initialOffers: initialData.offers,
+    initialVisibleListings: initialView.visibleListings,
+    initialIsTopList: initialView.isTopList,
+  });
+  const { categoriesList } = useCategories(initialData.categories);
+  const { locationsList } = useLocations(initialData.locations);
   const searchManuallyApplied = useRef(false);
 
   useEffect(() => {

@@ -1,6 +1,9 @@
 "use client";
 
-export default function ListingCard({ offer, index, copy, proposeExchange }) {
+export default function ListingCard({ offer, index, copy, lang = "pt", proposeExchange }) {
+  const href = `/offers/${encodeURIComponent(offer.id)}?lang=${encodeURIComponent(lang)}`;
+  const isDemo = String(offer.id).startsWith("demo-");
+
   return (
     <article className="listing-card card offer-card">
       <div className="listing-image offer-image-container" style={{ backgroundImage: `url(${offer.image})` }}>
@@ -25,21 +28,25 @@ export default function ListingCard({ offer, index, copy, proposeExchange }) {
           <span className="offer-description-label">{copy?.wishLabelShort || copy?.offerWishLabel || "Procura"}</span>
           <b className="offer-description">{offer.wish || copy?.offerWishPlaceholder || "—"}</b>
         </div>
-        <button
-          className="mini-btn gold-btn offer-button"
-          onClick={() => {
-            const language = window.location.pathname.match(/^\/exchange\/(pt|en|uk)(?:\/|$)/)?.[1] || "pt";
-            const url = `/offers/${offer.id}?lang=${language}`;
-            try {
-              window.open(url, "_blank", "noopener,noreferrer");
-            } catch (e) {
-              // fallback for environments without window
-              console.warn("Could not open new window", e);
-            }
-            if (proposeExchange) proposeExchange(offer.id);
-          }}>
-          {copy?.viewOffer || "Ver troca"}
-        </button>
+        {isDemo ? (
+          <button
+            className="mini-btn gold-btn offer-button"
+            onClick={() => {
+              window.open(href, "_blank", "noopener,noreferrer");
+              proposeExchange?.(offer.id);
+            }}>
+            {copy?.viewOffer || "Ver troca"}
+          </button>
+        ) : (
+          <a
+            className="mini-btn gold-btn offer-button"
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => proposeExchange?.(offer.id)}>
+            {copy?.viewOffer || "Ver troca"}
+          </a>
+        )}
       </div>
     </article>
   );

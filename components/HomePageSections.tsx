@@ -9,16 +9,16 @@ import { copy as uiCopy, type LangCode } from "@/lib/uiResources";
 
 type HomePageSectionsProps = {
   lang: LangCode;
-  offers?: unknown[];
+  offerCount: number;
 };
 
-export function HomePageSections({ lang, offers = [] }: HomePageSectionsProps) {
+export function HomePageSections({ lang, offerCount }: HomePageSectionsProps) {
   const [premiumOpen, setPremiumOpen] = useState(false);
   const copy = uiCopy[lang] ?? uiCopy.pt;
 
   return (
     <div className="home-sections container">
-      <TrustStrip copy={copy} offers={offers} />
+      <TrustStrip copy={copy} offerCount={offerCount} />
       <BenefitsSection copy={copy} />
       {/* <PremiumTeaser copy={copy} setPremiumOpen={setPremiumOpen} /> */}
       <PremiumModal

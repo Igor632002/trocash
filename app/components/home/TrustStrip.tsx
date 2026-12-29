@@ -1,9 +1,9 @@
 type TrustStripProps = {
   copy: Record<string, string>;
-  offers?: unknown[];
+  offerCount: number;
 };
 
-export default function TrustStrip({ copy, offers = [] }: TrustStripProps) {
+export default function TrustStrip({ copy, offerCount }: TrustStripProps) {
   return (
     <section className="trust-strip" id="trust">
       <div className="trust-lead">
@@ -15,7 +15,7 @@ export default function TrustStrip({ copy, offers = [] }: TrustStripProps) {
         </div>
       </div>
       
-      <div className="metric"><b>{offers.length || "—"}</b><span>{copy?.trustMetricOffers || "ofertas reais"}</span></div>
+      <div className="metric"><b>{offerCount || "—"}</b><span>{copy?.trustMetricOffers || "ofertas reais"}</span></div>
       <div className="metric"><b>100%</b><span>{copy?.trustMetricLocal || "foco local"}</span></div>
       <div className="metric"><b>4,9/5</b><span>{copy?.trustMetricCommunity || "meta de comunidade"}</span></div>
     </section>

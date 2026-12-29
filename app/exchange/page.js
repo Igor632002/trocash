@@ -1,5 +1,5 @@
-import ExchangePage from "./ExchangePage.client";
+import ExchangePage from "./ExchangePage.server";
 
-export default function Page() {
-  return <ExchangePage />;
+export default function Page({ searchParams }) {
+  return <ExchangePage searchParams={searchParams} />;
 }

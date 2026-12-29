@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import ExchangePage from "../ExchangePage.client";
+import ExchangePage from "../ExchangePage.server";
 import { getLocalizedMetadata } from "@/lib/seo";
 
 const supportedLanguages = ["pt", "en", "uk"];
@@ -15,12 +15,12 @@ export async function generateMetadata({ params }) {
   return getLocalizedMetadata("/exchange", lang);
 }
 
-export default async function LocalizedExchangePage({ params }) {
+export default async function LocalizedExchangePage({ params, searchParams }) {
   const { lang } = await params;
 
   if (!supportedLanguages.includes(lang)) {
     notFound();
   }
 
-  return <ExchangePage initialLang={lang} />;
+  return <ExchangePage initialLang={lang} searchParams={searchParams} />;
 }

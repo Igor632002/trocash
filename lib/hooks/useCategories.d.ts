@@ -6,4 +6,4 @@ export type DatabaseCategory = {
   status: string;
 };
 
-export function useCategories(): { categoriesList: DatabaseCategory[] };
+export function useCategories(initialCategories?: DatabaseCategory[]): { categoriesList: DatabaseCategory[] };

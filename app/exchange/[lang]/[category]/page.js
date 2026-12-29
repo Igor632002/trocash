@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import ExchangePage from "../../ExchangePage.client";
+import ExchangePage from "../../ExchangePage.server";
 import { HOME_PAGE_CONTENT } from "@/lib/uiResources";
 import { getLocalizedExchangeCategoryUrls } from "@/lib/seo";
 
@@ -51,12 +51,12 @@ export async function generateMetadata({ params }) {
   };
 }
 
-export default async function CategoryExchangePage({ params }) {
+export default async function CategoryExchangePage({ params, searchParams }) {
   const { lang, category } = await params;
 
   if (!supportedLanguages.includes(lang) || !supportedCategorySlugs.has(category)) {
     notFound();
   }
 
-  return <ExchangePage initialLang={lang} initialCategorySlug={category} />;
+  return <ExchangePage initialLang={lang} initialCategorySlug={category} searchParams={searchParams} />;
 }

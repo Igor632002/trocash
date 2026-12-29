@@ -56,7 +56,7 @@ export async function HomeLanding({ initialLang = "pt" }: HomeLandingProps) {
         <CategoryCatalog content={content} lang={initialLang} categoriesList={categoriesList} />
       </section>
 
-      <HomePageSections lang={initialLang} offers={offers} />
+      <HomePageSections lang={initialLang} offerCount={offers.length} />
 
       <ValueStrip
         items={content.values.map((item, index) => ({

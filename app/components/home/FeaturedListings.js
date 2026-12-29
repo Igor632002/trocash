@@ -31,7 +31,7 @@ export default function FeaturedListings({ copy, lang, category, locationId, wan
       </div>
       <div className="listing-grid cards">
         {visibleListings.map((o, i) => (
-          <ListingCard key={o.id || i} offer={o} index={i} copy={copy} proposeExchange={proposeExchange} />
+          <ListingCard key={o.id || i} offer={o} index={i} copy={copy} lang={lang} proposeExchange={proposeExchange} />
         ))}
       </div>
     </section>
