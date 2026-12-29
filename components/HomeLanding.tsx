@@ -6,6 +6,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SupportProject } from "@/components/SupportProject";
 import SiteFooter from "@/app/components/home/SiteFooter";
 import { ValueStrip } from "@/components/ValueStrip";
+import { fetchCategories } from "@/lib/dal/categories";
 import { copy as uiCopy, HOME_PAGE_CONTENT, type HomePageContent, type LangCode } from "@/lib/uiResources";
 
 const heroPointIcons = [ShieldIcon, LeafIcon, UsersIcon, GlobeIcon];
@@ -15,9 +16,10 @@ type HomeLandingProps = {
   initialLang?: LangCode;
 };
 
-export function HomeLanding({ initialLang = "pt" }: HomeLandingProps) {
+export async function HomeLanding({ initialLang = "pt" }: HomeLandingProps) {
   const content: HomePageContent = HOME_PAGE_CONTENT[initialLang] ?? HOME_PAGE_CONTENT.pt;
   const localizedCopy = uiCopy[initialLang] ?? uiCopy.pt;
+  const categoriesList = await fetchCategories();
 
   return (
     <main className="site-shell">
@@ -47,7 +49,7 @@ export function HomeLanding({ initialLang = "pt" }: HomeLandingProps) {
       />
       <SupportProject copy={localizedCopy} />
       <section className="catalog container">          
-        <CategoryCatalog content={content} lang={initialLang} />
+        <CategoryCatalog content={content} lang={initialLang} categoriesList={categoriesList} />
       </section>
 
       <HomePageSections lang={initialLang} />

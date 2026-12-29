@@ -54,12 +54,22 @@ const iconMap = {
 
 export function CategoryCard({ category, categorySlug, buttonLabel, lang = "pt" }: CategoryCardProps) {
   const Icon = iconMap[category.kind];
+  const altPrefix = {
+    pt: "Troca de objetos em Portugal",
+    en: "Exchange items in Portugal",
+    uk: "Обмін речей в Португалії",
+  }[lang] ?? "Troca de objetos em Portugal";
 
   return (
     <Link href={`/exchange/${lang}/${encodeURIComponent(categorySlug)}`}
-      className="category-card"
-      style={{ backgroundImage: `url(${category.image})` }}>
-
+      className="category-card">
+      <img
+        className="category-card__image"
+        src={category.image}
+        alt={`${altPrefix} - ${category.title}`}
+        loading="lazy"
+      />
+      <div className="category-card__overlay" />
       <div className="category-card__shade" />
       <div className="category-card__content">
         <div className="category-icon">

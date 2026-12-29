@@ -1,18 +1,15 @@
-"use client";
-
 import { CategoryCard } from "@/components/CategoryCard";
 import { CategoryNav } from "@/components/CategoryNav";
-import { useCategories } from "@/lib/hooks/useCategories";
+import type { DatabaseCategory } from "@/lib/hooks/useCategories";
 import type { HomePageContent, HomePageCategory, LangCode } from "@/lib/uiResources";
 
 type CategoryCatalogProps = {
   content: HomePageContent;
   lang: LangCode;
+  categoriesList: DatabaseCategory[];
 };
 
-export function CategoryCatalog({ content, lang }: CategoryCatalogProps) {
-  const { categoriesList } = useCategories();
-
+export function CategoryCatalog({ content, lang, categoriesList }: CategoryCatalogProps) {
   const categorySlugs: Partial<Record<HomePageCategory["kind"], string>> = {};
   content.categories.forEach((category) => {
     const databaseCategory = categoriesList.find((item) => item.slug === category.kind);
