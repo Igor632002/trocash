@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
 import { copy as UI_COPY } from "@/lib/uiResources";
+import { getOfferImageAlt } from "@/lib/offerImageAlt";
 
 export default function OfferEditForm({ offer, lang = "pt" }) {
   const router = useRouter();
@@ -48,12 +49,11 @@ export default function OfferEditForm({ offer, lang = "pt" }) {
             minWidth: 140,
             height: 100,
             marginBottom: 16,
-            backgroundImage: `url(${imgSrc})`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
             borderRadius: 8,
           }}
-        />
+        >
+          <img src={imgSrc} alt={getOfferImageAlt(offer.title, L)} style={{ objectFit: "cover", objectPosition: "center" }} />
+        </div>
       )}
       
       {notice && (

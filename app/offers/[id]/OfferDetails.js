@@ -2,6 +2,7 @@ import InterestedButton from "@/app/offers/InterestedButton.client";
 import ChatButton from "@/app/offers/ChatButton.client";
 import PageControls from "@/app/components/PageControls.client";
 import { copy as UI_COPY } from "@/lib/uiResources";
+import { getOfferImageAlt } from "@/lib/offerImageAlt";
 
 
 export default function OfferDetails({ offer, requestedLanguage }) {
@@ -9,6 +10,7 @@ export default function OfferDetails({ offer, requestedLanguage }) {
     const categorySlug = offer.category?.slug;
     const language = ["pt", "en", "uk"].includes(requestedLanguage) ? requestedLanguage : "pt";
     const ui = UI_COPY[language] || UI_COPY.pt;
+    const offerImage = offer.image_url || offer.photo_urls?.[0] || offer.image;
     const returnToExchange = categorySlug
         ? `/exchange/${language}/${encodeURIComponent(categorySlug)}`
         : categoryId
@@ -26,8 +28,8 @@ export default function OfferDetails({ offer, requestedLanguage }) {
             <article className="offer-card card" style={{ border: "1px solid #ccc", width: "450px", padding: "20px" }}>
                 <PageControls backHref={returnToExchange} />
                 <img
-                    src={offer.image_url || offer.image || '/placeholder.png'}
-                    alt={offer.title}
+                    src={offerImage || '/placeholder.png'}
+                    alt={offerImage ? getOfferImageAlt(offer.title, ui) : ""}
                     style={{ width: '100%', height: 'auto', display: 'block' }}
                 />
 

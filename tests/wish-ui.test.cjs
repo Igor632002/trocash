@@ -27,6 +27,57 @@ function loadComponent(name, react = React) {
   return module.exports.default;
 }
 
+function loadCopy() {
+  const source = fs.readFileSync(path.join(__dirname, "..", "lib", "uiResources.js"), "utf8");
+  const { code } = swc.transformSync(source, { module: { type: "commonjs" } });
+  const module = { exports: {} };
+  vm.runInNewContext(code, { module, exports: module.exports });
+  return module.exports.copy;
+}
+
+test("wish image previews use a localized fallback when the title is blank", () => {
+  const NewWishModal = loadComponent("NewWishModal");
+  const copy = loadCopy();
+  for (const [lang, expected] of Object.entries({
+    pt: "Imagem de exemplo do desejo",
+    en: "Example image for the wish",
+    uk: "Зображення-приклад побажання",
+  })) {
+    const html = renderToStaticMarkup(React.createElement(NewWishModal, {
+      newWishOpen: true,
+      wishToEdit: { image_url: "/wish.png" },
+      copy: copy[lang],
+    }));
+    assert.ok(html.includes(`alt="${expected}"`));
+  }
+});
+
+test("offer photo previews use localized labels and preserve the entered title", () => {
+  const NewOfferModal = loadComponent("NewOfferModal");
+  const copy = loadCopy();
+  for (const [lang, expected] of Object.entries({
+    pt: "Fotografia da oferta",
+    en: "Offer photo",
+    uk: "Фотографія оголошення",
+  })) {
+    const html = renderToStaticMarkup(React.createElement(NewOfferModal, {
+      newOfferOpen: true,
+      copy: copy[lang],
+      form: { title: "Bicycle" },
+      photos: [{ url: "/one.png", name: "IMG001.jpg" }, { url: "/two.png" }],
+    }));
+    assert.ok(html.includes(`alt="${expected} 1: Bicycle"`));
+    assert.ok(html.includes(`alt="${expected} 2: Bicycle"`));
+    const withoutTitle = renderToStaticMarkup(React.createElement(NewOfferModal, {
+      newOfferOpen: true,
+      copy: copy[lang],
+      form: { title: " " },
+      photos: [{ url: "/one.png" }],
+    }));
+    assert.ok(withoutTitle.includes(`alt="${expected} 1"`));
+  }
+});
+
 test("wish creation and editing forms do not offer example links", () => {
   const NewWishModal = loadComponent("NewWishModal");
   for (const wishToEdit of [null, { title: "Bicycle", example_urls: ["https://example.test/old"] }]) {

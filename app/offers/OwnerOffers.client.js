@@ -6,6 +6,7 @@ import demoListings from "@/lib/data/demoListings";
 import { useRouter } from "next/navigation";
 import styles from "./offers.module.css";
 import { useOffersCopy } from "./OffersLanguage.client";
+import { getOfferImageAlt } from "@/lib/offerImageAlt";
 
 export default function OwnerOffers({ ownerId }) {
   const L = useOffersCopy();
@@ -89,11 +90,11 @@ export default function OwnerOffers({ ownerId }) {
                         <div
                           className={styles.image}
                           style={{
-                            backgroundImage: `url(${img})`,
                             filter: isHidden ? "grayscale(40%) brightness(60%)" : undefined,
                             opacity: isHidden ? 0.6 : 1,
                           }}
                         >
+                          <img src={img} alt={o.image_url || o.photo_urls?.[0] ? getOfferImageAlt(o.title, L) : ""} />
                         </div>
 
                         <div className={styles.offerDetails}>

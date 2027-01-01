@@ -8,7 +8,7 @@ import PublishButton from "./PublishButton.client";
 import OffersNav from "./OffersNav.client";
 import { getServerAuthSession } from "@/lib/auth/cookie-server";
 import { LogoMark, Wordmark } from "@/components/LogoMark";
-import { OffersLanguage, OffersText } from "./OffersLanguage.client";
+import { OffersImage, OffersLanguage, OffersOfferLink, OffersText } from "./OffersLanguage.client";
 import styles from "./offers.module.css";
 
 function Logo({ compact = false }) {
@@ -124,11 +124,13 @@ export default async function OffersPage(props) {
 
                   return (
                     <li key={o.id} className={styles.offer}>
-                      <div className={styles.image} style={{ backgroundImage: `url(${img})` }} />
+                      <div className={styles.image}>
+                        <OffersImage src={img} title={o.title} hasOfferImage={Boolean(o.image_url || o.photo_urls?.[0])} />
+                      </div>
                       <div className={styles.offerDetails}>
-                        <a className={styles.offerTitle} href={`/offers/${o.id}`}>
+                        <OffersOfferLink className={styles.offerTitle} id={o.id}>
                           <strong>{o.title || <><OffersText textKey="offersItem" /> {o.id}</>}</strong>
-                        </a>
+                        </OffersOfferLink>
                         <div className={styles.meta}>{o.area} · {o.wish}</div>
                         <div>
                           <OfferActions id={o.id} />

@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { fetchUserConversations } from "@/lib/dal/chat";
+import { copy as UI_COPY } from "@/lib/uiResources";
+import { getOfferImageAlt } from "@/lib/offerImageAlt";
 import styles from "./ChatList.module.css";
 
 export default function ChatList() {
@@ -20,6 +22,13 @@ export default function ChatList() {
 
     const [user, setUser] =
         useState(null);
+
+    const [language, setLanguage] = useState("pt");
+
+    useEffect(() => {
+        const storedLanguage = window.localStorage.getItem("trocash-language");
+        if (["pt", "en", "uk"].includes(storedLanguage)) setLanguage(storedLanguage);
+    }, []);
 
     useEffect(() => {
         loadConversations();
@@ -162,7 +171,9 @@ export default function ChatList() {
 
                                     <img
                                         src={image}
-                                        alt=""
+                                        alt={conversation.offers?.image_url
+                                            ? getOfferImageAlt(conversation.offers.title, UI_COPY[language])
+                                            : ""}
                                         className={styles.image}
                                     />
 

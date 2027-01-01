@@ -184,7 +184,7 @@ export default function NewWishModal({
               <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10 }}>
                 <img
                   src={imagePreview || wishToEdit.image_url}
-                  alt={form.title || copy?.wishImageLabel || "Imagem de exemplo"}
+                  alt={form.title.trim() || copy?.wishImageAlt || "Imagem de exemplo do desejo"}
                   style={{ width: 88, height: 72, borderRadius: 8, objectFit: "cover" }}
                 />
                 <button type="button" className="ghost-btn" onClick={() => { setImageFile(null); setRemoveImage(true); }}>

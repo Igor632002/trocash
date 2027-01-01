@@ -1,12 +1,15 @@
 "use client";
 
+import { getOfferImageAlt } from "@/lib/offerImageAlt";
+
 export default function ListingCard({ offer, index, copy, lang = "pt", proposeExchange }) {
   const href = `/offers/${encodeURIComponent(offer.id)}?lang=${encodeURIComponent(lang)}`;
   const isDemo = String(offer.id).startsWith("demo-");
 
   return (
     <article className="listing-card card offer-card">
-      <div className="listing-image offer-image-container" style={{ backgroundImage: `url(${offer.image})` }}>
+      <div className="listing-image offer-image-container">
+        <img src={offer.image} alt={offer.image_url || offer.photo_urls?.[0] ? getOfferImageAlt(offer.title, copy) : ""} />
         <span className="offer-badge">{offer.kind === "Serviço" ? "Serviço" : "Troca"}</span>
         <button aria-label={copy?.wishlistAria || "Lista de Desejos"}>♡</button>
       </div>

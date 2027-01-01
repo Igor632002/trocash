@@ -74,11 +74,19 @@
   background: linear-gradient(145deg, rgba(16, 35, 40, .94), rgba(13, 30, 34, .86));
 }
 .image {
+  position: relative;
+  overflow: hidden;
   width: 140px;
   min-height: 110px;
   flex: none;
   border-radius: 12px;
   background: #1b3236 center / cover no-repeat;
+}
+.image img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .offerDetails { display: grid; gap: 9px; min-width: 0; flex: 1; }
 .offerTitle { margin: 0; color: #f5f4ef; font-size: 16px; font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }

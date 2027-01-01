@@ -8,6 +8,7 @@ import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/hooks/useAuth";
 import { fetchUserConversations } from "@/lib/dal/chat";
 import { copy as UI_COPY } from "@/lib/uiResources";
+import { getOfferImageAlt } from "@/lib/offerImageAlt";
 import WishlistModal from "@/app/components/home/WishlistModal";
 import NewWishModal from "@/app/components/home/NewWishModal";
 import styles from "./dashboard.module.css";
@@ -285,7 +286,7 @@ export default function UserDashboard() {
               const otherUser = conversation.user1_id === user.id ? conversation.user2 : conversation.user1;
               return (
                 <button type="button" key={conversation.conversation_id} className={styles.messageRow} onClick={() => router.push(`/chat/${conversation.conversation_id}`)}>
-                  <img src={conversation.offers?.image_url || "/placeholder.png"} alt="" />
+                  <img src={conversation.offers?.image_url || "/placeholder.png"} alt={conversation.offers?.image_url ? getOfferImageAlt(conversation.offers.title, UI_COPY[lang]) : ""} />
                   <span><strong>{otherUser?.display_name || conversation.offers?.title || copy.messages}</strong><small>{conversation.lastMessage?.message || copy.lastMessage}</small></span>
                   {conversation.unreadCount > 0 && <b className={styles.unread}>{conversation.unreadCount}</b>}
                 </button>
@@ -302,7 +303,7 @@ export default function UserDashboard() {
             />
             {visibleOffers.length ? visibleOffers.slice(0, 4).map((offer) => (
               <Link href={`/offers/${offer.id}?lang=${lang}`} key={offer.id} className={styles.offerRow}>
-                <img src={getOfferImage(offer)} alt="" />
+                <img src={getOfferImage(offer)} alt={offer.image_url || offer.photo_urls?.[0] ? getOfferImageAlt(offer.title, UI_COPY[lang]) : ""} />
                 <span className={styles.offerDetails}>
                   <strong>{offer.title}</strong>
                   <small>{copy.category}: {offer.category?.name || offer.kind || copy.noCategory}</small>

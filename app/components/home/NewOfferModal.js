@@ -100,7 +100,7 @@ export default function NewOfferModal({
                 <div className="photo-list" style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
                   {photos.map((p, i) => (
                     <div key={i} style={{ position: "relative", width: 60, height: 60, borderRadius: 6, overflow: "hidden" }}>
-                      <img className="photo-thumb" src={p.preview || p.url} alt={p.name || ("photo-" + i)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                      <img className="photo-thumb" src={p.preview || p.url} alt={`${copy?.offerPhotoAlt || "Fotografia da oferta"} ${i + 1}${form?.title?.trim() ? `: ${form.title.trim()}` : ""}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                       {removePhoto && (
                         <button type="button" onClick={() => removePhoto(i)} style={{
                           position: "absolute", top: 4, right: 4, background: "rgba(0,0,0,0.6)", color: "#fff",
