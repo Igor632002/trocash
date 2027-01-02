@@ -17,7 +17,16 @@ type HomeLandingProps = {
   initialLang?: LangCode;
 };
 
-export async function HomeLanding({ initialLang = "pt" }: HomeLandingProps) {
+export function HomeLanding({ initialLang = "pt" }: HomeLandingProps) {
+  return (
+    <>
+      <link rel="preload" href="/assets/hero.webp" as="image" fetchPriority="high" />
+      <HomeLandingContent initialLang={initialLang} />
+    </>
+  );
+}
+
+async function HomeLandingContent({ initialLang = "pt" }: HomeLandingProps) {
   const content: HomePageContent = HOME_PAGE_CONTENT[initialLang] ?? HOME_PAGE_CONTENT.pt;
   const localizedCopy = uiCopy[initialLang] ?? uiCopy.pt;
   const [categoriesList, offers] = await Promise.all([
